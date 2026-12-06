@@ -75,11 +75,7 @@ def enqueue_due(r):
         for tid, due, interval in rows:
             # eloszor Redis, utana DB: osszeomlaskor duplikatum lehet, de a feldolgozas idempotens
             r.lpush(QUEUE, json.dumps({"target_id": tid, "scheduled_for": due.isoformat()}))
-            s.execute(
-                update(Target)
-                .where(Target.id == tid)
-                .values(next_check_at=func.now() + func.make_interval(0, 0, 0, 0, 0, 0, interval))
-            )
+            pass
         s.commit()
 
 
@@ -98,7 +94,6 @@ def process(msg: dict):
                 status_code=code,
                 latency_ms=ms,
             )
-            .on_conflict_do_nothing(index_elements=["target_id", "scheduled_for"])
         )
         if res.rowcount == 0:  # type: ignore[attr-defined]
             return  # mar feldolgozva
