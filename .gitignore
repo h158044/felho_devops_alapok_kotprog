@@ -1,0 +1,40 @@
+# Titkok / helyi környezet
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.backup.yaml
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.log
+
+# Helyi laborállapot, kubeconfig, nagy artifactok
+.local/
+.cache/
+kubeconfig*
+*.tar
+*.tfstate
+*.tfstate.*
+
+# Bizonyítékok maradjanak verziókezelhetők
+# docs/evidence/ nincs kizárva

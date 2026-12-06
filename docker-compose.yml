@@ -1,0 +1,86 @@
+services:
+  db:
+    image: postgres:16.4
+    environment:
+      POSTGRES_USER: "${POSTGRES_USER:?hianyzik a .env - futtasd: cp .env.example .env}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?hianyzik a .env - futtasd: cp .env.example .env}"
+      POSTGRES_DB: "${POSTGRES_DB:?hianyzik a .env - futtasd: cp .env.example .env}"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      retries: 10
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7.4
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+
+  migrate:
+    build:
+      context: .
+      dockerfile: services/api/Dockerfile
+    command: alembic upgrade head
+    env_file: .env
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    build:
+      context: .
+      dockerfile: services/api/Dockerfile
+    env_file: .env
+    ports:
+      - "8000:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - "CMD"
+        - "python"
+        - "-c"
+        - "import urllib.request;urllib.request.urlopen('http://localhost:8000/healthz')"
+      interval: 5s
+      retries: 10
+
+  worker:
+    build:
+      context: .
+      dockerfile: services/api/Dockerfile
+    command: python -m watchdog.worker
+    env_file: .env
+    ports:
+      - "9100:9100"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - "CMD"
+        - "python"
+        - "-c"
+        - "import urllib.request;urllib.request.urlopen('http://localhost:9100/metrics')"
+      interval: 5s
+      retries: 10
+
+  # Demó: webhook-fogadó az értesítési folyamathoz
+  # Indítás: docker compose --profile demo up -d
+  webhook-sink:
+    image: python:3.12.7-slim
+    profiles:
+      - demo
+    command: python -u /sink.py
+    volumes:
+      - "./scripts/webhook_sink.py:/sink.py:ro"
+
+volumes:
+  pgdata: {}
