@@ -14,7 +14,7 @@ def next_status(ok: bool) -> str:
 
 
 def should_notify(prev: str, new: str) -> bool:
-    return new == "down" or (prev == "down" and new == "up")
+    return (new == "down" and prev != "down") or (prev == "down" and new == "up")
 
 
 def _ip_reason(ip: ipaddress.IPv4Address | ipaddress.IPv6Address) -> str | None:
