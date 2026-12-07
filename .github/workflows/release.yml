@@ -11,8 +11,9 @@ permissions:
 
 env:
   IMAGE_NAME: watchdog
-  # A Dockerfile mappája (ellenőrizd: ls services/api/Dockerfile)
-  BUILD_CONTEXT: services/api
+  # A Dockerfile a repó gyökeréből másol, ezért a context a gyökér
+  BUILD_CONTEXT: .
+  DOCKERFILE: services/api/Dockerfile
   VALUES_DEV: deploy/chart/ci-values/dev.yaml
   VALUES_STAGING: deploy/chart/ci-values/staging.yaml
   # yq kifejezés: ahol az image tag van a ci-values fájlokban
@@ -41,6 +42,7 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: ${{ env.BUILD_CONTEXT }}
+          file: ${{ env.DOCKERFILE }}
           push: true
           tags: ${{ env.IMAGE }}:${{ env.VERSION }}
 
