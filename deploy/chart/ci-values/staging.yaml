@@ -1,0 +1,6 @@
+image:
+  tag: "0.0.0"
+api:
+  replicas: 2
+pdb:
+  enabled: false

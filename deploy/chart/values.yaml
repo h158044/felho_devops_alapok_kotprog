@@ -1,0 +1,17 @@
+image:
+  repository: ghcr.io/OWNER/watchdog   # CSERÉLD: a saját GitHub-felhasználóneved
+  tag: "latest-placeholder"            # a CI/promóció írja felül a ci-values/*.yaml-ban
+  pullPolicy: IfNotPresent
+
+# Előre létrehozott Secret (NEM kerül Gitbe): POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_DB, DATABASE_URL
+secretName: watchdog-secrets
+
+api:
+  replicas: 1
+worker:
+  replicas: 1
+pdb:
+  enabled: false
+postgres:
+  storage: 1Gi
+webhookUrl: ""

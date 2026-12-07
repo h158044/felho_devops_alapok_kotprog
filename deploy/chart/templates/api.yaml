@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: watchdog-api
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  replicas: {{ .Values.api.replicas }}
+  selector:
+    matchLabels: {app: watchdog-api}
+  template:
+    metadata:
+      labels: {app: watchdog-api}
+    spec:
+      containers:
+        - name: api
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports: [{containerPort: 8000}]
+          envFrom:
+            - secretRef: {name: {{ .Values.secretName }}}
+          env:
+            - {name: REDIS_URL, value: "redis://redis:6379/0"}
+            - {name: WEBHOOK_URL, value: {{ .Values.webhookUrl | quote }}}
+          livenessProbe:
+            httpGet: {path: /healthz, port: 8000}
+          readinessProbe:
+            httpGet: {path: /readyz, port: 8000}
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}
+            seccompProfile: {type: RuntimeDefault}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: watchdog-api
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  selector: {app: watchdog-api}
+  ports: [{port: 8000, targetPort: 8000}]
+{{- if .Values.pdb.enabled }}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: watchdog-api
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: {app: watchdog-api}
+{{- end }}

@@ -1,0 +1,18 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: watchdog-prod
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/OWNER/REPO.git   # CSERÉLD
+    targetRevision: main
+    path: deploy/chart
+    helm:
+      valueFiles: [ci-values/prod.yaml]
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: watchdog-prod
+  syncPolicy:
+    syncOptions: [CreateNamespace=true]
