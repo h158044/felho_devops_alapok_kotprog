@@ -6,7 +6,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/OWNER/REPO.git   # CSERÉLD
+    repoURL: https://github.com/h158044/felho_devops_alapok_kotprog.git   # CSERÉLD
     targetRevision: main
     path: deploy/chart
     helm:
