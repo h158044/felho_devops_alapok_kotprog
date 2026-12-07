@@ -1,0 +1,61 @@
+name: Promote to prod
+
+# Kézi indítás: Actions -> Promote to prod -> Run workflow -> tag megadása
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "A prodba vitt verzió (pl. v0.1.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+env:
+  VALUES_PROD: deploy/chart/ci-values/prod.yaml
+  TAG_KEY: .image.tag
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Tag ellenőrzése
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          if ! [[ "$INPUT_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+.*$ ]]; then
+            echo "Érvénytelen tag: $INPUT_TAG (várt forma: v1.2.3)"; exit 1
+          fi
+          git rev-parse -q --verify "refs/tags/$INPUT_TAG" >/dev/null \
+            || { echo "A git tag nem létezik: $INPUT_TAG"; exit 1; }
+          echo "VERSION=${INPUT_TAG#v}" >> "$GITHUB_ENV"
+
+      - name: Prod values átírása
+        run: yq -i "${TAG_KEY} = \"${VERSION}\"" "$VALUES_PROD"
+
+      - name: PR nyitása
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if git diff --quiet; then
+            echo "A prod már ezen a verzión van."; exit 0
+          fi
+          BRANCH="promote/prod-${VERSION}"
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git add "$VALUES_PROD"
+          git commit -m "chore: promote ${VERSION} to prod"
+          git push origin "$BRANCH"
+          gh pr create \
+            --base main --head "$BRANCH" \
+            --title "Promote ${VERSION} to prod" \
+            --body "Prod image tag: \`${VERSION}\`. Merge után az Argo CD \`watchdog-prod\` app szinkronizálható."

@@ -1,5 +1,5 @@
 image:
-  repository: ghcr.io/OWNER/watchdog   # CSERÉLD: a saját GitHub-felhasználóneved
+  repository: ghcr.io/h158044/watchdog   
   tag: "latest-placeholder"            # a CI/promóció írja felül a ci-values/*.yaml-ban
   pullPolicy: IfNotPresent
 
