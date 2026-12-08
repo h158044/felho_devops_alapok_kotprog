@@ -1,6 +1,6 @@
 name: Release
 
-# Tag push (v*) -> image build + dev/staging tag bump
+# Tag push (v*) -> image build + biztonsági vizsgálat + SBOM + dev/staging tag bump
 on:
   push:
     tags: ['v*']
@@ -18,9 +18,12 @@ env:
   VALUES_STAGING: deploy/chart/ci-values/staging.yaml
   # yq kifejezés: ahol az image tag van a ci-values fájlokban
   TAG_KEY: .image.tag
+  # Biztonsági kapu: "1" = a kiadás leáll, ha javítható CRITICAL sebezhetőség van
+  # (ilyenkor a dev/staging tag nem íródik át). "0" = csak jelentés.
+  TRIVY_GATE_EXIT: "1"
 
 jobs:
-  build-and-bump:
+  build-scan-bump:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout (a tag commitja)
@@ -46,6 +49,46 @@ jobs:
           push: true
           tags: ${{ env.IMAGE }}:${{ env.VERSION }}
 
+      # --- Biztonság: jelentés (mindig lefut, nem bukik el) ---
+      - name: Trivy jelentés (CRITICAL, HIGH)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: ${{ env.IMAGE }}:${{ env.VERSION }}
+          format: table
+          output: trivy-report.txt
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "0"
+
+      # --- SBOM (CycloneDX) ---
+      - name: SBOM generálás (CycloneDX)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: ${{ env.IMAGE }}:${{ env.VERSION }}
+          format: cyclonedx
+          output: sbom.cdx.json
+
+      - name: Jelentés és SBOM feltöltése artifactként
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-${{ env.VERSION }}
+          path: |
+            trivy-report.txt
+            sbom.cdx.json
+          if-no-files-found: warn
+
+      # --- Biztonsági kapu: a deploy előtt ---
+      - name: Trivy kapu (javítható CRITICAL esetén leáll)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: ${{ env.IMAGE }}:${{ env.VERSION }}
+          format: table
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: ${{ env.TRIVY_GATE_EXIT }}
+
+      # --- GitOps: csak a vizsgálat után íródik át a tag ---
       - name: Checkout main (values frissítéshez)
         uses: actions/checkout@v4
         with:
