@@ -51,7 +51,7 @@ jobs:
 
       # --- Biztonság: jelentés (mindig lefut, nem bukik el) ---
       - name: Trivy jelentés (CRITICAL, HIGH)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: ${{ env.IMAGE }}:${{ env.VERSION }}
           format: table
@@ -62,7 +62,7 @@ jobs:
 
       # --- SBOM (CycloneDX) ---
       - name: SBOM generálás (CycloneDX)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: ${{ env.IMAGE }}:${{ env.VERSION }}
           format: cyclonedx
@@ -80,7 +80,7 @@ jobs:
 
       # --- Biztonsági kapu: a deploy előtt ---
       - name: Trivy kapu (javítható CRITICAL esetén leáll)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: ${{ env.IMAGE }}:${{ env.VERSION }}
           format: table
