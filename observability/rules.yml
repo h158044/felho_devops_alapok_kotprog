@@ -1,0 +1,105 @@
+# SLO-k és indoklásuk: docs/slo.md
+# Hibakeret: API elérhetőség 99,5% => megengedett hibaarány 0,005.
+groups:
+  - name: watchdog-sli
+    rules:
+      # --- API: kérésráta és 5xx-arány (a /metrics scrape nem számít felhasználói forgalomnak) ---
+      # A számláló `or vector(0)`: 5xx hiányában 0 az arány, nem "nincs adat".
+      - record: watchdog:api_requests:rate5m
+        expr: sum(rate(http_requests_total{job="watchdog-api", path!~"/metrics.*"}[5m]))
+
+      - record: watchdog:api_error_ratio:rate5m
+        expr: |
+          (sum(rate(http_requests_total{job="watchdog-api", path!~"/metrics.*", status=~"5.."}[5m])) or vector(0))
+          /
+          sum(rate(http_requests_total{job="watchdog-api", path!~"/metrics.*"}[5m]))
+      - record: watchdog:api_error_ratio:rate30m
+        expr: |
+          (sum(rate(http_requests_total{job="watchdog-api", path!~"/metrics.*", status=~"5.."}[30m])) or vector(0))
+          /
+          sum(rate(http_requests_total{job="watchdog-api", path!~"/metrics.*"}[30m]))
+      - record: watchdog:api_error_ratio:rate1h
+        expr: |
+          (sum(rate(http_requests_total{job="watchdog-api", path!~"/metrics.*", status=~"5.."}[1h])) or vector(0))
+          /
+          sum(rate(http_requests_total{job="watchdog-api", path!~"/metrics.*"}[1h]))
+      - record: watchdog:api_error_ratio:rate6h
+        expr: |
+          (sum(rate(http_requests_total{job="watchdog-api", path!~"/metrics.*", status=~"5.."}[6h])) or vector(0))
+          /
+          sum(rate(http_requests_total{job="watchdog-api", path!~"/metrics.*"}[6h]))
+
+      # --- API: késleltetés (p95, másodperc) ---
+      - record: watchdog:api_latency_p95_seconds:rate5m
+        expr: |
+          histogram_quantile(0.95,
+            sum by (le) (rate(http_request_duration_seconds_bucket{job="watchdog-api", path!~"/metrics.*"}[5m])))
+
+      # --- Frissesség: 1, ha nincs késésben lévő célpont (overdue_targets = 0), különben 0 ---
+      - record: watchdog:freshness_ok
+        expr: max(overdue_targets{job="watchdog-worker"}) == bool 0
+      - record: watchdog:freshness_ok:avg1h
+        expr: avg_over_time(watchdog:freshness_ok[1h])
+
+  - name: watchdog-alerts
+    rules:
+      - alert: WatchdogApiDown
+        expr: up{job="watchdog-api"} == 0
+        for: 2m
+        labels: {severity: critical}
+        annotations:
+          summary: "Az API nem elérhető (scrape sikertelen)"
+          runbook: "docs/runbook-recovery.md#api-nem-elerheto"
+
+      - alert: WatchdogWorkerDown
+        expr: up{job="watchdog-worker"} == 0
+        for: 2m
+        labels: {severity: critical}
+        annotations:
+          summary: "A worker nem elérhető: nem készülnek ellenőrzések"
+          runbook: "docs/runbook-recovery.md#worker-nem-fut"
+
+      # Hibakeret-égés (SLO 99,5%): gyors (14,4x, 5 perc ÉS 1 óra) és lassú (6x, 30 perc ÉS 6 óra) ablak
+      - alert: WatchdogApiErrorBudgetFastBurn
+        expr: |
+          watchdog:api_error_ratio:rate5m > (14.4 * 0.005)
+          and watchdog:api_error_ratio:rate1h > (14.4 * 0.005)
+        for: 2m
+        labels: {severity: critical}
+        annotations:
+          summary: "Az API gyorsan égeti a hibakeretet (5xx-arány > 7,2%)"
+          runbook: "docs/runbook-recovery.md#api-hibaarany-nagy"
+
+      - alert: WatchdogApiErrorBudgetSlowBurn
+        expr: |
+          watchdog:api_error_ratio:rate30m > (6 * 0.005)
+          and watchdog:api_error_ratio:rate6h > (6 * 0.005)
+        for: 15m
+        labels: {severity: warning}
+        annotations:
+          summary: "Az API lassan égeti a hibakeretet (5xx-arány > 3%)"
+          runbook: "docs/runbook-recovery.md#api-hibaarany-nagy"
+
+      - alert: WatchdogApiLatencyHigh
+        expr: watchdog:api_latency_p95_seconds:rate5m > 0.5
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          summary: "Az API p95 késleltetése 500 ms fölött van"
+
+      # Frissesség SLO: az ellenőrzések nem késhetnek 2x intervallumnál többet
+      - alert: WatchdogChecksOverdue
+        expr: max(overdue_targets{job="watchdog-worker"}) > 0
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "Van célpont, amelynek ellenőrzése 2x intervallumnál többet késik"
+          runbook: "docs/runbook-recovery.md#ellenorzesek-keses"
+
+      - alert: WatchdogQueueBacklog
+        expr: max(queue_length{job="watchdog-worker"}) > 100
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          summary: "A Redis sor 10 perce 100 elem fölött van: a worker nem birkózik meg"
+          runbook: "docs/runbook-recovery.md#ellenorzesek-keses"

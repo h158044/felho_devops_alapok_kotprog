@@ -1,0 +1,95 @@
+# Futtatás: promtool test rules observability/tests/rules_test.yml   (a rules.yml-t a relatív útvonalról olvassa)
+rule_files:
+  - ../rules.yml
+
+evaluation_interval: 1m
+
+tests:
+  # 1) Egészséges rendszer: nincs riasztás, a frissesség 1
+  - interval: 1m
+    input_series:
+      - series: 'http_requests_total{job="watchdog-api",path="/targets",status="201",method="POST"}'
+        values: '0+60x120'
+      - series: 'overdue_targets{job="watchdog-worker"}'
+        values: '0x120'
+      - series: 'queue_length{job="watchdog-worker"}'
+        values: '1x120'
+      - series: 'up{job="watchdog-api"}'
+        values: '1x120'
+      - series: 'up{job="watchdog-worker"}'
+        values: '1x120'
+    alert_rule_test:
+      - eval_time: 90m
+        alertname: WatchdogApiErrorBudgetFastBurn
+        exp_alerts: []
+      - eval_time: 90m
+        alertname: WatchdogChecksOverdue
+        exp_alerts: []
+    promql_expr_test:
+      - expr: watchdog:freshness_ok
+        eval_time: 90m
+        exp_samples:
+          - labels: '{__name__="watchdog:freshness_ok"}'
+            value: 1
+
+  # 2) 50% 5xx-arány: a gyors hibakeret-égés riasztás tüzel
+  - interval: 1m
+    input_series:
+      - series: 'http_requests_total{job="watchdog-api",path="/targets",status="201",method="POST"}'
+        values: '0+30x120'
+      - series: 'http_requests_total{job="watchdog-api",path="/targets",status="500",method="POST"}'
+        values: '0+30x120'
+    alert_rule_test:
+      - eval_time: 90m
+        alertname: WatchdogApiErrorBudgetFastBurn
+        exp_alerts:
+          - exp_labels: {severity: critical}
+            exp_annotations:
+              summary: "Az API gyorsan égeti a hibakeretet (5xx-arány > 7,2%)"
+              runbook: "docs/runbook-recovery.md#api-hibaarany-nagy"
+
+  # 3) A /metrics scrape forgalma nem számít bele a hibaarányba
+  - interval: 1m
+    input_series:
+      - series: 'http_requests_total{job="watchdog-api",path="/targets",status="201",method="POST"}'
+        values: '0+60x120'
+      - series: 'http_requests_total{job="watchdog-api",path="/metrics/",status="500",method="GET"}'
+        values: '0+600x120'
+    alert_rule_test:
+      - eval_time: 90m
+        alertname: WatchdogApiErrorBudgetFastBurn
+        exp_alerts: []
+
+  # 4) Késésben lévő célpont 5 percnél tovább: frissesség riasztás; a frissesség mutató 0-ra esik
+  - interval: 1m
+    input_series:
+      - series: 'overdue_targets{job="watchdog-worker"}'
+        values: '0x10 3x30'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: WatchdogChecksOverdue
+        exp_alerts:
+          - exp_labels: {severity: warning}
+            exp_annotations:
+              summary: "Van célpont, amelynek ellenőrzése 2x intervallumnál többet késik"
+              runbook: "docs/runbook-recovery.md#ellenorzesek-keses"
+    promql_expr_test:
+      - expr: watchdog:freshness_ok
+        eval_time: 30m
+        exp_samples:
+          - labels: '{__name__="watchdog:freshness_ok"}'
+            value: 0
+
+  # 5) Leállt worker
+  - interval: 1m
+    input_series:
+      - series: 'up{job="watchdog-worker"}'
+        values: '1x5 0x20'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: WatchdogWorkerDown
+        exp_alerts:
+          - exp_labels: {severity: critical, job: watchdog-worker}
+            exp_annotations:
+              summary: "A worker nem elérhető: nem készülnek ellenőrzések"
+              runbook: "docs/runbook-recovery.md#worker-nem-fut"

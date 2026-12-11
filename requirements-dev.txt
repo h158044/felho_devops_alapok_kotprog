@@ -1,0 +1,9 @@
+# Fejlesztői és CI eszközök (az image nem tartalmazza: lásd .dockerignore)
+-r requirements.txt
+
+pytest==9.2.0
+pytest-cov==7.1.0
+testcontainers==4.15.0   # csak helyi futtatáshoz; CI-ben a service containerek vannak (CI=true)
+ruff==0.17.7
+mypy==2.4.1
+types-redis==4.6.0.20241004

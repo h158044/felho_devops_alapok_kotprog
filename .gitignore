@@ -38,3 +38,6 @@ kubeconfig*
 
 # Bizonyítékok maradjanak verziókezelhetők
 # docs/evidence/ nincs kizárva
+
+# Adatbázis-mentések (adatot tartalmaznak, nem kerülnek a repóba)
+backups/

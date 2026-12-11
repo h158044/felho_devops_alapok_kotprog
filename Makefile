@@ -1,4 +1,4 @@
-.PHONY: up down clean-data ps logs smoke test lint check-repo build k8s-up k8s-down
+.PHONY: up down clean-data ps logs smoke test lint check-repo build k8s-up k8s-down up-obs obs-check backup restore-drill restore-drill-disaster
 up:
 	cp -n .env.example .env || true
 	docker compose up --build -d
@@ -25,3 +25,16 @@ k8s-up:
 	./scripts/k8s-up.sh
 k8s-down:
 	kind delete cluster --name watchdog
+up-obs:
+	cp -n .env.example .env || true
+	docker compose -f docker-compose.yml -f docker-compose.observability.yml up --build -d
+	@echo "Prometheus: http://localhost:9090  Grafana: http://localhost:3000"
+obs-check:
+	docker run --rm -v "$(CURDIR)/observability:/o:ro" --entrypoint promtool prom/prometheus:v3.0.1 check rules /o/rules.yml
+	docker run --rm -v "$(CURDIR)/observability:/o:ro" --entrypoint promtool prom/prometheus:v3.0.1 test rules /o/tests/rules_test.yml
+backup:
+	sh scripts/backup.sh
+restore-drill:
+	sh scripts/restore-drill.sh verify
+restore-drill-disaster:
+	CONFIRM=yes sh scripts/restore-drill.sh disaster
