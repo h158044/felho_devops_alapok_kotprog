@@ -23,13 +23,17 @@ LAT = Histogram("http_request_duration_seconds", "Latency", ["path"])
 async def metrics_mw(request: Request, call_next):
     logging_setup.request_id.set(request.headers.get("x-request-id") or logging_setup.new_id())
     start = time.perf_counter()
-    resp = await call_next(request)
-    route = request.scope.get("route")
-    path = route.path if route else request.url.path
-    LAT.labels(path).observe(time.perf_counter() - start)
-    REQS.labels(request.method, path, str(resp.status_code)).inc()
-    resp.headers["x-request-id"] = logging_setup.request_id.get()
-    return resp
+    status = 500  # kezeletlen kivetelnel a call_next dob, ezt is szamolni kell
+    try:
+        resp = await call_next(request)
+        status = resp.status_code
+        resp.headers["x-request-id"] = logging_setup.request_id.get()
+        return resp
+    finally:
+        route = request.scope.get("route")
+        path = route.path if route else request.url.path
+        LAT.labels(path).observe(time.perf_counter() - start)
+        REQS.labels(request.method, path, str(status)).inc()
 
 
 def get_session():
