@@ -1,0 +1,44 @@
+=== WATCHDOG WORKER LOGS ===
+2026-12-06T19:27:29+01:00
+worker-1  | {"ts": "2026-12-06 18:23:50,810", "level": "INFO", "logger": "httpx", "msg": "HTTP Request: GET https://example.com/ \"HTTP/1.1 200 OK\"", "request_id": "-"}
+worker-1  | {"ts": "2026-12-06 18:23:50,840", "level": "INFO", "logger": "worker", "msg": "checked target=1 ok=True ms=338", "request_id": "-"}
+worker-1  | {"ts": "2026-12-06 18:24:01,420", "level": "INFO", "logger": "httpx", "msg": "HTTP Request: GET https://example.com/ \"HTTP/1.1 200 OK\"", "request_id": "-"}
+worker-1  | {"ts": "2026-12-06 18:24:01,440", "level": "INFO", "logger": "worker", "msg": "checked target=1 ok=True ms=305", "request_id": "-"}
+worker-1  | {"ts": "2026-12-06 18:24:12,014", "level": "INFO", "logger": "httpx", "msg": "HTTP Request: GET https://example.com/ \"HTTP/1.1 200 OK\"", "request_id": "-"}
+worker-1  | {"ts": "2026-12-06 18:24:12,026", "level": "INFO", "logger": "worker", "msg": "checked target=1 ok=True ms=294", "request_id": "-"}
+worker-1  | {"ts": "2026-12-06 18:24:22,553", "level": "INFO", "logger": "httpx", "msg": "HTTP Request: GET https://example.com/ \"HTTP/1.1 200 OK\"", "request_id": "-"}
+worker-1  | {"ts": "2026-12-06 18:24:22,568", "level": "INFO", "logger": "worker", "msg": "checked target=1 ok=True ms=310", "request_id": "-"}
+worker-1  | {"ts": "2026-12-06 18:24:33,065", "level": "INFO", "logger": "httpx", "msg": "HTTP Request: GET https://example.com/ \"HTTP/1.1 200 OK\"", "request_id": "-"}
+worker-1  | {"ts": "2026-12-06 18:24:33,078", "level": "INFO", "logger": "worker", "msg": "checked target=1 ok=True ms=303", "request_id": "-"}
+worker-1  | {"ts": "2026-12-06 18:24:43,555", "level": "INFO", "logger": "httpx", "msg": "HTTP Request: GET https://example.com/ \"HTTP/1.1 200 OK\"", "request_id": "-"}
+worker-1  | {"ts": "2026-12-06 18:24:43,579", "level": "INFO", "logger": "worker", "msg": "checked target=1 ok=True ms=286", "request_id": "-"}
+worker-1  | {"ts": "2026-12-06 18:24:54,017", "level": "INFO", "logger": "httpx", "msg": "HTTP Request: GET https://example.com/ \"HTTP/1.1 200 OK\"", "request_id": "-"}
+worker-1  | {"ts": "2026-12-06 18:24:54,025", "level": "INFO", "logger": "worker", "msg": "checked target=1 ok=True ms=242", "request_id": "-"}
+worker-1  | {"ts": "2026-12-06 18:25:04,464", "level": "INFO", "logger": "httpx", "msg": "HTTP Request: GET https://example.com/ \"HTTP/1.1 200 OK\"", "request_id": "-"}
+worker-1  | {"ts": "2026-12-06 18:25:04,480", "level": "INFO", "logger": "worker", "msg": "checked target=1 ok=True ms=268", "request_id": "-"}
+worker-1  | {"ts": "2026-12-06 18:25:15,042", "level": "INFO", "logger": "httpx", "msg": "HTTP Request: GET https://example.com/ \"HTTP/1.1 200 OK\"", "request_id": "-"}
+worker-1  | {"ts": "2026-12-06 18:25:15,058", "level": "INFO", "logger": "worker", "msg": "checked target=1 ok=True ms=361", "request_id": "-"}
+worker-1  | {"ts": "2026-12-06 18:25:25,492", "level": "INFO", "logger": "httpx", "msg": "HTTP Request: GET https://example.com/ \"HTTP/1.1 200 OK\"", "request_id": "-"}
+worker-1  | {"ts": "2026-12-06 18:25:25,513", "level": "INFO", "logger": "worker", "msg": "checked target=1 ok=True ms=239", "request_id": "-"}
+worker-1  | {"ts": "2026-12-06 18:25:36,025", "level": "INFO", "logger": "httpx", "msg": "HTTP Request: GET https://example.com/ \"HTTP/1.1 200 OK\"", "request_id": "-"}
+worker-1  | {"ts": "2026-12-06 18:25:36,038", "level": "INFO", "logger": "worker", "msg": "checked target=1 ok=True ms=258", "request_id": "-"}
+worker-1  | {"ts": "2026-12-06 18:25:46,480", "level": "INFO", "logger": "httpx", "msg": "HTTP Request: GET https://example.com/ \"HTTP/1.1 200 OK\"", "request_id": "-"}
+worker-1  | {"ts": "2026-12-06 18:25:46,484", "level": "INFO", "logger": "worker", "msg": "checked target=1 ok=True ms=236", "request_id": "-"}
+worker-1  | {"ts": "2026-12-06 18:25:56,960", "level": "INFO", "logger": "httpx", "msg": "HTTP Request: GET https://example.com/ \"HTTP/1.1 200 OK\"", "request_id": "-"}
+worker-1  | {"ts": "2026-12-06 18:25:56,965", "level": "INFO", "logger": "worker", "msg": "checked target=1 ok=True ms=271", "request_id": "-"}
+worker-1  | {"ts": "2026-12-06 18:26:07,531", "level": "INFO", "logger": "httpx", "msg": "HTTP Request: GET https://example.com/ \"HTTP/1.1 200 OK\"", "request_id": "-"}
+worker-1  | {"ts": "2026-12-06 18:26:07,546", "level": "INFO", "logger": "worker", "msg": "checked target=1 ok=True ms=320", "request_id": "-"}
+worker-1  | {"ts": "2026-12-06 18:26:18,053", "level": "INFO", "logger": "httpx", "msg": "HTTP Request: GET https://example.com/ \"HTTP/1.1 200 OK\"", "request_id": "-"}
+worker-1  | {"ts": "2026-12-06 18:26:18,065", "level": "INFO", "logger": "worker", "msg": "checked target=1 ok=True ms=320", "request_id": "-"}
+worker-1  | {"ts": "2026-12-06 18:26:28,565", "level": "INFO", "logger": "httpx", "msg": "HTTP Request: GET https://example.com/ \"HTTP/1.1 200 OK\"", "request_id": "-"}
+worker-1  | {"ts": "2026-12-06 18:26:28,577", "level": "INFO", "logger": "worker", "msg": "checked target=1 ok=True ms=271", "request_id": "-"}
+worker-1  | {"ts": "2026-12-06 18:26:39,071", "level": "INFO", "logger": "httpx", "msg": "HTTP Request: GET https://example.com/ \"HTTP/1.1 200 OK\"", "request_id": "-"}
+worker-1  | {"ts": "2026-12-06 18:26:39,082", "level": "INFO", "logger": "worker", "msg": "checked target=1 ok=True ms=258", "request_id": "-"}
+worker-1  | {"ts": "2026-12-06 18:26:49,669", "level": "INFO", "logger": "httpx", "msg": "HTTP Request: GET https://example.com/ \"HTTP/1.1 200 OK\"", "request_id": "-"}
+worker-1  | {"ts": "2026-12-06 18:26:49,683", "level": "INFO", "logger": "worker", "msg": "checked target=1 ok=True ms=319", "request_id": "-"}
+worker-1  | {"ts": "2026-12-06 18:27:00,123", "level": "INFO", "logger": "httpx", "msg": "HTTP Request: GET https://example.com/ \"HTTP/1.1 200 OK\"", "request_id": "-"}
+worker-1  | {"ts": "2026-12-06 18:27:00,133", "level": "INFO", "logger": "worker", "msg": "checked target=1 ok=True ms=234", "request_id": "-"}
+worker-1  | {"ts": "2026-12-06 18:27:10,536", "level": "INFO", "logger": "httpx", "msg": "HTTP Request: GET https://example.com/ \"HTTP/1.1 200 OK\"", "request_id": "-"}
+worker-1  | {"ts": "2026-12-06 18:27:10,544", "level": "INFO", "logger": "worker", "msg": "checked target=1 ok=True ms=242", "request_id": "-"}
+worker-1  | {"ts": "2026-12-06 18:27:20,976", "level": "INFO", "logger": "httpx", "msg": "HTTP Request: GET https://example.com/ \"HTTP/1.1 200 OK\"", "request_id": "-"}
+worker-1  | {"ts": "2026-12-06 18:27:20,985", "level": "INFO", "logger": "worker", "msg": "checked target=1 ok=True ms=228", "request_id": "-"}

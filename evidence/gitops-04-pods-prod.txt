@@ -1,0 +1,9 @@
+NAME                              READY   STATUS      RESTARTS   AGE
+postgres-0                        1/1     Running     0          4m12s
+redis-656845b77-kd4g2             1/1     Running     0          4m12s
+watchdog-api-6795b6cfb9-8hg2h     1/1     Running     0          4m4s
+watchdog-api-6795b6cfb9-qzrmj     1/1     Running     0          4m4s
+watchdog-api-6795b6cfb9-t7z5d     1/1     Running     0          4m4s
+watchdog-migrate-zqfkw            0/1     Completed   0          4m7s
+watchdog-worker-8f8648655-kcvnv   1/1     Running     0          4m4s
+watchdog-worker-8f8648655-tsg5q   1/1     Running     0          4m4s

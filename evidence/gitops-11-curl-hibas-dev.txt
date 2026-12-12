@@ -1,0 +1,2 @@
+{"detail":[{"type":"url_parsing","loc":["body","url"],"msg":"Input should be a valid URL, relative URL without a base","input":"nem-url","ctx":{"error":"relative URL without a base"}},{"type":"greater_than_equal","loc":["body","interval_s"],"msg":"Input should be greater than or equal to 10","input":-5,"ctx":{"ge":10}}]}
+HTTP 422

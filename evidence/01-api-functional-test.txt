@@ -1,0 +1,13 @@
+=== WATCHDOG END-TO-END SMOKE TEST ===
+2026-12-06T19:23:49+01:00
+sh scripts/smoke.sh
+== 1. várakozás az API-ra (/readyz, legfeljebb 60 mp)
+{"ok":true}
+{"ready":true}
+== 2. érvénytelen bemenetek: 422 az elvárt
+rendben
+== 3. célpont felvétele: https://example.com
+{"id":1,"url":"https://example.com/"}
+== 4. várakozás az első ellenőrzésre (target 1, legfeljebb 60 mp)
+[{"ok":true,"status_code":200,"latency_ms":337.9330810003012,"at":"2026-12-06T18:23:49.355831+00:00"}]
+OK: a teljes út működik (API -> Postgres -> Redis -> worker -> Postgres -> API)

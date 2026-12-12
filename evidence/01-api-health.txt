@@ -1,0 +1,27 @@
+=== WATCHDOG API HEALTH ===
+2026-12-06T19:21:25+01:00
+
+=== HEALTHZ ===
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100    11  100    11    0     0   7442      0 --:--:-- --:--:-- --:--:-- 11000
+HTTP/1.1 200 OK
+date: Sun, 06 Dec 2026 18:21:24 GMT
+server: uvicorn
+content-length: 11
+content-type: application/json
+x-request-id: 2de45a236789
+
+{"ok":true}
+=== READYZ ===
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100    14  100    14    0     0   5714      0 --:--:-- --:--:-- --:--:--  7000
+HTTP/1.1 200 OK
+date: Sun, 06 Dec 2026 18:21:24 GMT
+server: uvicorn
+content-length: 14
+content-type: application/json
+x-request-id: 7a72a05ce02e
+
+{"ready":true}

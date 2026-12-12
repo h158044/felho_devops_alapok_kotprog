@@ -1,0 +1,5 @@
+forgalom generálása: 0 kérés
+várakozás a következő scrape-re (20 mp)
+| API sikeresség | 100,000% (SLO 99,5%) | 2026-12-12T21:16:25Z, ablak: 30m | Prometheus: 1 - 5xx/összes kérés, `increase(...[30m])` |
+| API p95 | 5 ms (SLO < 500 ms) | 2026-12-12T21:16:25Z, ablak: 30m | Prometheus: `histogram_quantile(0.95, ...[30m])` |
+| Frissesség | 100,000% (SLO 99%) | 2026-12-12T21:16:25Z, ablak: 30m | Prometheus: `avg_over_time(watchdog:freshness_ok[30m])` |

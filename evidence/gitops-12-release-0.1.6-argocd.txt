@@ -1,0 +1,4 @@
+NAME               SYNC STATUS   HEALTH STATUS
+watchdog-dev       Synced        Healthy
+watchdog-prod      Synced        Healthy
+watchdog-staging   Synced        Healthy

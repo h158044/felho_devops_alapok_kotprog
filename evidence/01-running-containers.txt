@@ -1,0 +1,7 @@
+=== WATCHDOG CONTAINERS ===
+2026-12-06T19:20:39+01:00
+NAME                                   IMAGE                                COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+felho_devops_alapok_kotprog-api-1      felho_devops_alapok_kotprog-api      "uvicorn watchdog.ap…"   api       7 minutes ago    Up 7 minutes (healthy)    0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+felho_devops_alapok_kotprog-db-1       postgres:16.4                        "docker-entrypoint.s…"   db        11 minutes ago   Up 11 minutes (healthy)   5432/tcp
+felho_devops_alapok_kotprog-redis-1    redis:7.4                            "docker-entrypoint.s…"   redis     11 minutes ago   Up 11 minutes (healthy)   6379/tcp
+felho_devops_alapok_kotprog-worker-1   felho_devops_alapok_kotprog-worker   "python -m watchdog.…"   worker    7 minutes ago    Up 7 minutes (healthy)    8000/tcp, 0.0.0.0:9100->9100/tcp, [::]:9100->9100/tcp

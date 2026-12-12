@@ -1,0 +1,8 @@
+[20:46:10] 1/5 az éles adatbázis sorszáma (mentés előtt): 4 954
+[20:46:10] 2/5 mentés
+mentés kész: backups/watchdog-20261211T204610Z.dump (26216 bájt)
+[20:46:11] 3/5 visszaállítás a watchdog_restore nevű ideiglenes adatbázisba
+NOTICE:  database "watchdog_restore" does not exist, skipping
+[20:46:11] 4/5 sorszámok (targets checks): mentés előtt=4 954, visszaállított=4 954, mentés után=4 954
+[20:46:11] 5/5 ideiglenes adatbázis törlése
+[20:46:12] OK: a mentés visszaállítható és tartalma egyezik (backups/watchdog-20261211T204610Z.dump)

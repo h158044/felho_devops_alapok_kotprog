@@ -1,0 +1,6 @@
+NAME                              READY   STATUS      RESTARTS      AGE
+postgres-0                        1/1     Running     1 (32m ago)   13h
+redis-656845b77-xtrmv             1/1     Running     2 (32m ago)   14h
+watchdog-api-6795b6cfb9-gsm47     1/1     Running     2 (32m ago)   13h
+watchdog-migrate-872v5            0/1     Completed   8             14h
+watchdog-worker-8f8648655-rgpsv   1/1     Running     2 (32m ago)   13h

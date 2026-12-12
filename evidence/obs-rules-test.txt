@@ -1,0 +1,7 @@
+docker run --rm -v "./observability:/o:ro" --entrypoint promtool prom/prometheus:v3.0.1 check rules /o/rules.yml
+Checking /o/rules.yml
+  SUCCESS: 15 rules found
+
+docker run --rm -v "./observability:/o:ro" --entrypoint promtool prom/prometheus:v3.0.1 test rules /o/tests/rules_test.yml
+  SUCCESS
+

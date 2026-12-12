@@ -1,0 +1,9 @@
+watchdog-dev redis:7.4
+watchdog-dev ghcr.io/h158044/watchdog:0.1.5
+watchdog-dev ghcr.io/h158044/watchdog:0.1.5
+watchdog-prod redis:7.4
+watchdog-prod ghcr.io/h158044/watchdog:0.1.2
+watchdog-prod ghcr.io/h158044/watchdog:0.1.2
+watchdog-staging redis:7.4
+watchdog-staging ghcr.io/h158044/watchdog:0.1.5
+watchdog-staging ghcr.io/h158044/watchdog:0.1.5

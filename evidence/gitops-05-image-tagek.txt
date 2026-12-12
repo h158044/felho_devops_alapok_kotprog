@@ -1,0 +1,6 @@
+== watchdog-dev ==
+ghcr.io/h158044/watchdog:0.1.2
+== watchdog-staging ==
+ghcr.io/h158044/watchdog:0.1.2
+== watchdog-prod ==
+ghcr.io/h158044/watchdog:0.1.2

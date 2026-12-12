@@ -1,0 +1,34 @@
+[20:46:00] 1/7 API és worker leállítása (nincs írás a mentés alatt)
+ Container felho_devops_alapok_kotprog-worker-1 Stopping 
+ Container felho_devops_alapok_kotprog-api-1 Stopping 
+ Container felho_devops_alapok_kotprog-api-1 Stopped 
+ Container felho_devops_alapok_kotprog-worker-1 Stopped 
+[20:46:02] 2/7 sorszám (targets checks) az incidens előtt: 3 950
+mentés kész: backups/watchdog-20261211T204602Z.dump (25572 bájt)
+[20:46:02] 3/7 INCIDENS: az adatbázis séma törlése (adatvesztés szimulálása)
+NOTICE:  drop cascades to 3 other objects
+DETAIL:  drop cascades to table alembic_version
+drop cascades to table targets
+drop cascades to table checks
+[20:46:02]    adatvesztés után: táblák nincsenek
+[20:46:02] 4/7 visszaállítás a mentésből: backups/watchdog-20261211T204602Z.dump
+[20:46:02] 5/7 sorszám visszaállítás után: 3 950
+[20:46:02] 6/7 API és worker újraindítása
+ Container felho_devops_alapok_kotprog-db-1 Waiting 
+ Container felho_devops_alapok_kotprog-db-1 Healthy 
+ Container felho_devops_alapok_kotprog-migrate-1 Starting 
+ Container felho_devops_alapok_kotprog-migrate-1 Started 
+ Container felho_devops_alapok_kotprog-migrate-1 Waiting 
+ Container felho_devops_alapok_kotprog-redis-1 Waiting 
+ Container felho_devops_alapok_kotprog-redis-1 Waiting 
+ Container felho_devops_alapok_kotprog-migrate-1 Waiting 
+ Container felho_devops_alapok_kotprog-redis-1 Healthy 
+ Container felho_devops_alapok_kotprog-redis-1 Healthy 
+ Container felho_devops_alapok_kotprog-migrate-1 Exited 
+ Container felho_devops_alapok_kotprog-api-1 Starting 
+ Container felho_devops_alapok_kotprog-migrate-1 Exited 
+ Container felho_devops_alapok_kotprog-worker-1 Starting 
+ Container felho_devops_alapok_kotprog-api-1 Started 
+ Container felho_devops_alapok_kotprog-worker-1 Started 
+[20:46:05] 7/7 füstpróba
+[20:46:10] OK: a rendszer helyreállt. RTO (incidens -> füstpróba) = 8 mp; RPO = 0 (a mentés az incidens előtt készült)

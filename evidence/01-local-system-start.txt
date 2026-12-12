@@ -1,0 +1,103 @@
+=== WATCHDOG LOCAL START ===
+2026-12-06T19:19:49+01:00
+cp -n .env.example .env || true
+cp: warning: behavior of -n is non-portable and may change in future; use --update=none instead
+docker compose up --build -d
+ Image felho_devops_alapok_kotprog-migrate Building 
+ Image felho_devops_alapok_kotprog-api Building 
+ Image felho_devops_alapok_kotprog-worker Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.74kB done
+#1 DONE 0.0s
+
+#2 [api internal] load build definition from Dockerfile
+#2 transferring dockerfile: 638B done
+#2 DONE 0.0s
+
+#3 [migrate internal] load metadata for docker.io/library/python:3.12.7-slim
+#3 DONE 0.0s
+
+#4 [api internal] load .dockerignore
+#4 transferring context: 164B done
+#4 DONE 0.0s
+
+#5 [api build 1/4] FROM docker.io/library/python:3.12.7-slim
+#5 DONE 0.0s
+
+#6 [migrate internal] load build context
+#6 transferring context: 825B done
+#6 DONE 0.0s
+
+#7 [migrate build 3/4] COPY requirements.txt .
+#7 CACHED
+
+#8 [migrate build 4/4] RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
+#8 CACHED
+
+#9 [migrate stage-1 6/7] COPY --chown=10001:10001 services/api/migrations ./migrations
+#9 CACHED
+
+#10 [migrate build 2/4] WORKDIR /src
+#10 CACHED
+
+#11 [migrate stage-1 2/7] RUN useradd -u 10001 -m app
+#11 CACHED
+
+#12 [migrate stage-1 4/7] WORKDIR /app
+#12 CACHED
+
+#13 [migrate stage-1 3/7] COPY --from=build /install /usr/local
+#13 CACHED
+
+#14 [migrate stage-1 5/7] COPY --chown=10001:10001 services/api/watchdog ./watchdog
+#14 CACHED
+
+#15 [migrate stage-1 7/7] COPY --chown=10001:10001 services/api/watchdog/alembic.ini ./alembic.ini
+#15 CACHED
+
+#16 [api] exporting to image
+#16 exporting layers done
+#16 writing image sha256:7c632c13a9a97e54ac5a70d92246cd05fdb4a3ac8f41517a9c7f6c2c660564d3 done
+#16 naming to docker.io/library/felho_devops_alapok_kotprog-api done
+#16 DONE 0.0s
+
+#17 [worker] exporting to image
+#17 exporting layers done
+#17 writing image sha256:d63205bb12a4e94cabf0a16982332361542368c5d7413c4fdcdb4437c8be52cf done
+#17 naming to docker.io/library/felho_devops_alapok_kotprog-worker done
+#17 DONE 0.0s
+
+#18 [migrate] exporting to image
+#18 exporting layers done
+#18 writing image sha256:411af37cb1986ff2a4587434ae888494f862425ad381256d24fb271f76847ed0 done
+#18 naming to docker.io/library/felho_devops_alapok_kotprog-migrate done
+#18 DONE 0.0s
+
+#19 [api] resolving provenance for metadata file
+#19 DONE 0.0s
+
+#20 [worker] resolving provenance for metadata file
+#20 DONE 0.0s
+
+#21 [migrate] resolving provenance for metadata file
+#21 DONE 0.0s
+ Image felho_devops_alapok_kotprog-migrate Built 
+ Image felho_devops_alapok_kotprog-worker Built 
+ Image felho_devops_alapok_kotprog-api Built 
+ Container felho_devops_alapok_kotprog-api-1 Running 
+ Container felho_devops_alapok_kotprog-worker-1 Running 
+ Container felho_devops_alapok_kotprog-db-1 Running 
+ Container felho_devops_alapok_kotprog-redis-1 Running 
+ Container felho_devops_alapok_kotprog-db-1 Waiting 
+ Container felho_devops_alapok_kotprog-db-1 Healthy 
+ Container felho_devops_alapok_kotprog-migrate-1 Starting 
+ Container felho_devops_alapok_kotprog-migrate-1 Started 
+ Container felho_devops_alapok_kotprog-redis-1 Waiting 
+ Container felho_devops_alapok_kotprog-migrate-1 Waiting 
+ Container felho_devops_alapok_kotprog-redis-1 Waiting 
+ Container felho_devops_alapok_kotprog-migrate-1 Waiting 
+ Container felho_devops_alapok_kotprog-redis-1 Healthy 
+ Container felho_devops_alapok_kotprog-redis-1 Healthy 
+ Container felho_devops_alapok_kotprog-migrate-1 Exited 
+ Container felho_devops_alapok_kotprog-migrate-1 Exited 
+Indul. Ellenőrzés: make smoke

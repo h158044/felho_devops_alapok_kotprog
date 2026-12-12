@@ -1,0 +1,31 @@
+[20:55:24] 1/6 webhook-fogadó és a worker (újra)indítása a demo profillal
+time="2026-12-12T21:55:24+01:00" level=warning msg="Found orphan containers (felho_devops_alapok_kotprog-grafana-1, felho_devops_alapok_kotprog-prometheus-1) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
+ Container felho_devops_alapok_kotprog-db-1 Running 
+ Container felho_devops_alapok_kotprog-redis-1 Running 
+ Container felho_devops_alapok_kotprog-api-1 Running 
+ Container felho_devops_alapok_kotprog-worker-1 Running 
+ Container felho_devops_alapok_kotprog-webhook-sink-1 Running 
+ Container felho_devops_alapok_kotprog-db-1 Waiting 
+ Container felho_devops_alapok_kotprog-db-1 Healthy 
+ Container felho_devops_alapok_kotprog-migrate-1 Starting 
+ Container felho_devops_alapok_kotprog-migrate-1 Started 
+ Container felho_devops_alapok_kotprog-redis-1 Waiting 
+ Container felho_devops_alapok_kotprog-migrate-1 Waiting 
+ Container felho_devops_alapok_kotprog-migrate-1 Waiting 
+ Container felho_devops_alapok_kotprog-redis-1 Waiting 
+ Container felho_devops_alapok_kotprog-redis-1 Healthy 
+ Container felho_devops_alapok_kotprog-redis-1 Healthy 
+ Container felho_devops_alapok_kotprog-migrate-1 Exited 
+ Container felho_devops_alapok_kotprog-migrate-1 Exited 
+[20:55:26] 2/6 célpont felvétele egy nem létező névvel: https://watchdog-demo-1797108926.invalid/ (10 mp-es ellenőrzés)
+{"id":9,"url":"https://watchdog-demo-1797108926.invalid/"}
+[20:55:26] 3/6 várakozás a 'down' értesítésre
+WEBHOOK {"url": "https://watchdog-demo-1797108926.invalid/", "status": "down"}
+[20:55:28] 4/6 helyreállás szimulálása: a célpont URL-je egy elérhető címre vált (a ténylegesen futó cél nem az API-n át módosítható)
+UPDATE 1
+[20:55:29] 5/6 várakozás az 'up' értesítésre
+WEBHOOK {"url": "https://watchdog-demo-1797108926.invalid/", "status": "down"}
+WEBHOOK {"url": "https://example.com/", "status": "up"}
+[20:55:39] 6/6 az ellenőrzések az API-n át (legfeljebb az utolsó 50 ellenőrzés, a kimenet rövidítve)
+[{"ok":true,"status_code":200,"latency_ms":213.2968419991812,"at":"2026-12-12T20:55:37.641615+00:00"},{"ok":false,"status_code":null,"latency_ms":200.85693999953946,"at":"2026-12-12T20:55:26.687355+00:00"}]
+[20:55:39] OK: állapotváltásonként pontosan egy értesítés ment (down, majd up)
