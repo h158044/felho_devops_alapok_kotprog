@@ -1,86 +1,257 @@
-# Felhő és devops alapok kötelező program
-
 # Watchdog – URL-figyelő szolgáltatás
 
-A Watchdog egy kis léptékű, önállóan fejleszthető és üzemeltethető URL-monitorozó rendszer. A megadott HTTP/HTTPS célpontokat időközönként ellenőrzi, az eredményeket PostgreSQL-ben tárolja, és állapotváltozáskor opcionális webhook-értesítést küld.
+Felhő és DevOps alapok kötelező program. A Watchdog egy egy fő által fejleszthető és üzemeltethető URL-monitorozó rendszer: a megadott HTTP/HTTPS célpontokat időközönként ellenőrzi, az eredményeket PostgreSQL-ben tárolja, és állapotváltáskor (le, majd helyreáll) opcionális webhook-értesítést küld.
+
+A repository a teljes életciklust lefedi: helyi környezet, tesztek és CI, biztonsági vizsgálat és SBOM, Helm alapú telepítés három környezetbe, GitOps (Argo CD), megfigyelhetőség SLO-kkal, mentés és helyreállítási próba.
+
+## Tartalom
+
+- [Architektúra röviden](#architektúra-röviden)
+- [Követelmények](#követelmények)
+- [Gyorsindítás (Docker Compose)](#gyorsindítás-docker-compose)
+- [API](#api)
+- [Felhasználói folyamatok](#felhasználói-folyamatok)
+- [Megfigyelhetőség és SLO](#megfigyelhetőség-és-slo)
+- [Tesztelés és CI](#tesztelés-és-ci)
+- [Biztonság, artifactok, SBOM](#biztonság-artifactok-sbom)
+- [Mentés és helyreállítás](#mentés-és-helyreállítás)
+- [Kubernetes és GitOps](#kubernetes-és-gitops)
+- [Make célok](#make-célok)
+- [Hibaelhárítás](#hibaelhárítás)
+- [Bizonyítékok](#bizonyítékok)
+- [Dokumentáció](#dokumentáció)
+- [AI-használat](#ai-használat)
+- [Ismert korlátok](#ismert-korlátok)
 
 ## Architektúra röviden
 
-- **FastAPI API:** célpontok felvétele és ellenőrzési eredmények lekérdezése; health/readiness és Prometheus metrikák.
-- **Worker:** esedékes ellenőrzések ütemezése, URL-ek lekérése és eredmények rögzítése.
-- **PostgreSQL:** tartós tároló a célpontoknak és ellenőrzéseknek.
-- **Redis:** feldolgozási sor az ellenőrzésekhez.
+```mermaid
+flowchart LR
+    U[Felhasználó] -->|POST /targets| API[FastAPI API]
+    API --> PG[(PostgreSQL)]
+    W[Worker ütemező] -->|esedékes célpontok| PG
+    W -->|feladat| R[(Redis sor)]
+    R --> W2[Worker feldolgozó]
+    W2 -->|HTTP lekérés| T[Célpont URL]
+    W2 -->|eredmény| PG
+    W2 -.->|állapotváltás| WH[Webhook]
+    U -->|GET /targets/id/checks| API
+    P[Prometheus] -->|scrape| API
+    P -->|scrape| W
+    G[Grafana] --> P
+```
+
+- **FastAPI API:** célpontok felvétele és eredmények lekérdezése; health, readiness, Prometheus metrikák.
+- **Worker:** esedékes ellenőrzések ütemezése, URL-ek lekérése, eredmények rögzítése, értesítés.
+- **PostgreSQL:** tartós tároló (`targets`, `checks`); a séma Alembic migrációval jön létre.
+- **Redis:** feldolgozási sor; a feldolgozás idempotens (egyedi kulcs: `target_id`, `scheduled_for`).
 - **Webhook:** opcionális jelzés `up`/`down` állapotváltáskor.
 
-A részletes adatfolyamot, adatmodellt, hibamódokat, méretezési becsléseket és biztonsági határokat a [`docs/architecture.md`](docs/architecture.md) írja le. A technológiai döntések az [`docs/adr/`](docs/adr/) könyvtárban találhatók.
+A részletes adatfolyamot, adatmodellt, hibamódokat, méretezési becsléseket és biztonsági határokat a [`docs/architecture.md`](docs/architecture.md) írja le, a döntések indoklása az [`docs/adr/`](docs/adr/) mappában van.
 
 ## Követelmények
 
-- Docker és Docker Compose plugin
-- Git (a forráskód kezeléséhez)
+| Mire | Mi kell |
+|---|---|
+| Helyi futtatás | Docker, Docker Compose plugin, Git, `make`, `curl` |
+| Tesztek és lint helyben | Python 3.12 (a tesztek Docker-konténereket indítanak, ezért Docker is kell) |
+| Kubernetes bemutató | `kind`, `kubectl`, `openssl` |
+| Riasztási szabályok tesztje | Docker (a `promtool` konténerben fut) |
 
-## Helyi indítás Linuxon
-
-A repository gyökérkönyvtárában:
-
-```bash
-make up
-```
-
-A parancs az `.env.example` alapján létrehozza az `.env` fájlt (ha még nincs), majd felépíti és elindítja a Compose szolgáltatásokat.
-
-Állapotellenőrzés:
+## Gyorsindítás (Docker Compose)
 
 ```bash
-make ps
-make smoke
+git clone https://github.com/h158044/felho_devops_alapok_kotprog.git
+cd felho_devops_alapok_kotprog
+make up        # .env létrehozása a mintából, build, indítás
+make smoke     # végigpróbálja a teljes utat
 ```
 
-Az API alapértelmezett címe: `http://localhost:8000`.
+A `make up` az `.env.example`-ből létrehozza az `.env` fájlt (ha még nincs). A mintában csak helyi demóértékek vannak, valódi titkot ide ne írj; az `.env` nincs verziókövetve.
 
-- Liveness: `GET /healthz`
-- Readiness: `GET /readyz`
-- Prometheus metrikák: `GET /metrics`
+Az API: `http://localhost:8000`. Leállítás: `make down`.
 
-Leállítás:
+> **Figyelem:** a `make clean-data` a Compose adatvolume-ot is törli, vagyis a PostgreSQL-ben tárolt adatok elvesznek.
 
-```bash
-make down
-```
+## API
 
-> **Figyelem:** `make clean-data` a Compose adatvolume-ot is törli. PostgreSQL-ben tárolt adatokat megőrizni szeretnél, ezt ne futtasd.
+| Végpont | Leírás |
+|---|---|
+| `POST /targets` | Célpont felvétele: `{"url": "https://example.com", "interval_s": 60}`. `interval_s`: 10–86 400 s (alapérték 30). `201` + `{"id", "url"}`; érvénytelen bemenetre `422` |
+| `GET /targets/{id}/checks` | Az utolsó 50 ellenőrzés (`ok`, `status_code`, `latency_ms`, `at`); ismeretlen azonosítóra `404` |
+| `GET /healthz` | Liveness |
+| `GET /readyz` | Readiness (adatbázis-elérés) |
+| `GET /metrics/` | Prometheus metrikák |
 
-## Tesztelés
-
-```bash
-make test
-make lint
-```
-
-A teszteléshez szükséges környezet és a konfiguráció a projekt fájljaiban található. A parancsok kimenetét és a tényleges sikerességet futtatás után ellenőrizd.
-
-## API használat – példa
-
-Célpont felvétele (a `interval_s` másodpercben értendő):
+Csak nyilvános `http(s)` cím fogadható el: a belső nevek, privát, loopback, link-local és metadata-címek tiltottak (SSRF-védelem, [ADR 0006](docs/adr/0006-bemenetvalidacio-ssrf.md)).
 
 ```bash
 curl -sS -X POST http://localhost:8000/targets \
   -H 'Content-Type: application/json' \
   -d '{"url":"https://example.com","interval_s":60}'
-```
 
-Az ellenőrzések lekérése a válaszban kapott target ID alapján:
-
-```bash
 curl -sS http://localhost:8000/targets/<TARGET_ID>/checks
 ```
 
-A pontos API-sémát az API implementációja és tesztjei határozzák meg.
+A worker metrikái a `:9100/metrics` végponton érhetők el.
+
+## Felhasználói folyamatok
+
+A [`docs/user-flows.md`](docs/user-flows.md) három folyamatot ír le, köztük két hiba- és helyreállítási útvonalat:
+
+| # | Folyamat | Kipróbálás |
+|---|---|---|
+| 1 | Célpont felvétele és az ellenőrzés eredménye | `make up && make smoke` |
+| 2 | Állapotváltás és webhook-értesítés (le, majd helyreáll) | `make demo-webhook` |
+| 3 | Adatvesztés és helyreállítás mentésből (mentés, katasztrófa, restore, smoke) | `make restore-drill`, `CONFIRM=yes sh scripts/restore-drill.sh disaster` |
+
+**Webhook-demó.** Az `.env`-ben `WEBHOOK_URL=http://webhook-sink:9000/` legyen (üresen az értesítés ki van kapcsolva), majd `make demo-webhook`. A script elindítja a `webhook-sink` demó-fogadót (Compose `demo` profil), felvesz egy nem elérhető célpontot, megvárja a `down` értesítést, majd a helyreállást az URL adatbázisbeli átírásával szimulálja, és megvárja az `up` értesítést. Kimenet mentése:
+
+```bash
+sh scripts/demo-webhook.sh 2>&1 | tee evidence/flow2-webhook-demo.txt
+```
+
+**Katasztrófa-próba.** Az API és a worker leáll, mentés készül, a séma törlődik, a visszaállítás után a script összeveti a sorszámokat, újraindítja a szolgáltatásokat, lefuttatja a füstpróbát és kiírja a mért RTO-t:
+
+```bash
+CONFIRM=yes sh scripts/restore-drill.sh disaster 2>&1 | tee evidence/flow3-restore-disaster.txt
+```
+
+## Megfigyelhetőség és SLO
+
+```bash
+make up-obs      # a stack + Prometheus és Grafana
+make obs-check   # riasztási szabályok ellenőrzése és tesztje (promtool)
+```
+
+- Prometheus: <http://localhost:9090> (szabályok: `observability/rules.yml`, tesztek: `observability/tests/rules_test.yml`)
+- Grafana: <http://localhost:3000>, felhasználó `admin`, jelszó a `GRAFANA_ADMIN_PASSWORD` értéke az `.env`-ből (alapérték: `admin-dev-only`). A dashboard (`observability/grafana/dashboards/watchdog.json`) automatikusan betöltődik.
+- Naplók: strukturált (JSON), kérés-azonosítóval (`docker compose logs api worker`).
+
+| SLI | SLO |
+|---|---|
+| API sikeresség (nem 5xx válaszok aránya) | 99,5% |
+| API késleltetés (p95) | 500 ms alatt |
+| Frissesség (nincs késő ellenőrzés) | 99% |
+
+Hét riasztás fedi az API és a worker kiesését, a hibakeret gyors és lassú égését, a késleltetést, a késő ellenőrzéseket és a sor torlódását. A definíciókat, az indoklást, a runbook-hivatkozásokat és az ismert korlátokat a [`docs/slo.md`](docs/slo.md) tartalmazza. Alertmanager és külső értesítés nincs; a riasztások a Prometheus felületén látszanak.
+
+## Tesztelés és CI
+
+```bash
+python3 -m venv .venv && . .venv/bin/activate
+pip install -r requirements-dev.txt
+make test    # pytest, 70%-os lefedettségi küszöb
+make lint    # ruff, ruff format --check, mypy
+make check-repo   # repository-higiénia (hivatkozások, kötelező fájlok, nincs titok, nincs :latest)
+```
+
+A tesztek valódi PostgreSQL-lel és Redisszel futnak (helyben testcontainers, CI-ben service container). Lefedett: API-validáció, SSRF-szabályok, az ellenőrzés (`probe`), az idempotens feldolgozás, a kettős sorba tétel tiltása és az értesítés csak állapotváltáskor.
+
+A GitHub Actions munkafolyamatok (`.github/workflows/`):
+
+| Workflow | Mikor | Mit csinál |
+|---|---|---|
+| `ci.yml` | minden push és pull request | lint, mypy, tesztek lefedettséggel (JUnit és coverage artifact); gitleaks a teljes historyn; Trivy fájlrendszer-vizsgálat; `check-repo`; Helm lint és kubeconform három környezetre; `promtool` szabályteszt; Compose e2e: `make up-obs`, füstpróba, mentés-visszaállítás és katasztrófa-próba, Prometheus-pillanatkép (`e2e-evidence` artifact) |
+| `release.yml` | `v*` tag push | image build és push GHCR-be, Trivy-jelentés, CycloneDX SBOM (artifact), biztonsági kapu (javítható CRITICAL esetén leáll), a dev és staging image tag átírása a gitben |
+| `promote-prod.yml` | kézi indítás | a prod tag átírása külön ágon és pull request a `main` felé |
+
+## Biztonság, artifactok, SBOM
+
+- **Titkok:** a repóban nincs titok; az `.env` kizárt, az `.env.example` csak helyi demóértéket tartalmaz. Gitleaks fut a CI-ben a teljes historyn. Kubernetesben a jelszót a `scripts/k8s-up.sh` futásidőben generálja, és Secretként él a klaszterben (nem kerül a gitbe).
+- **Artifactok:** az image `ghcr.io/<felhasználó>/watchdog:<verzió>`, a verzió a git tagből jön; nincs `latest` címke.
+- **Vizsgálat:** Trivy a fájlrendszerre (CI) és az image-re (release); a SBOM CycloneDX formátumú, release artifactként letölthető.
+- **Konténer-keményítés:** nem root felhasználó, `readOnlyRootFilesystem`, `capabilities: drop ALL`, `seccomp: RuntimeDefault`, pinelt base image.
+- **Bemenetvalidáció:** SSRF-védelem az API-ban és a workerben.
+
+Részletek, rotálás és elfogadott kockázatok: [`docs/security.md`](docs/security.md).
+
+## Mentés és helyreállítás
+
+```bash
+make backup           # pg_dump a backups/ mappába (nincs verziókövetve)
+make restore-drill    # nem romboló: visszaállítás külön adatbázisba, sorszámok összevetése
+CONFIRM=yes sh scripts/restore-drill.sh disaster   # romboló: séma törlése, visszaállítás, füstpróba, mért RTO
+```
+
+A teljes eljárás (kiesések, visszaállítás kézzel, verzió visszavonása) a [`docs/runbook-recovery.md`](docs/runbook-recovery.md) fájlban van. A mentés kézi és helyi; a Kubernetes környezetek adatbázisáról nincs automatikus mentés.
+
+## Kubernetes és GitOps
+
+A kívánt állapot a gitben van: Helm chart (`deploy/chart/`), környezetenkénti értékek (`deploy/chart/ci-values/{dev,staging,prod}.yaml`) és Argo CD Application objektumok (`deploy/argocd/`).
+
+| Környezet | Namespace | Replikák (api / worker) | Szinkron |
+|---|---|---|---|
+| dev | `watchdog-dev` | 1 / 1 | automatikus (`prune`, `selfHeal`) |
+| staging | `watchdog-staging` | 2 / 1 | automatikus |
+| prod | `watchdog-prod` | 3 / 2 (PodDisruptionBudget) | kézi |
+
+```bash
+make k8s-up      # kind klaszter, Argo CD, Secretek, Application objektumok
+make k8s-down    # klaszter törlése
+```
+
+**Kiadás:** `git tag v0.1.8 && git push origin v0.1.8` elindítja a Release workflow-t; sikeres vizsgálat után a bot átírja a dev és staging tagjét, az Argo CD szinkronizál. **Prod:** Actions → *Promote to prod* → tag megadása → a megnyíló PR mergelése → kézi Sync az Argo CD-ben. **Visszavonás:** `git revert <a verziót emelő commit>` és push; az adatbázissémát ez nem állítja vissza.
+
+Szükséges GitHub beállítások, hibaelhárítás és a kipróbálások eredménye (drift-javítás, rollback): [`docs/gitops.md`](docs/gitops.md).
+
+## Make célok
+
+| Parancs | Mit csinál |
+|---|---|
+| `make up` / `make down` | Compose stack indítása / leállítása |
+| `make up-obs` | stack + Prometheus + Grafana |
+| `make ps`, `make logs` | állapot, naplók |
+| `make smoke` | füstpróba a futó rendszeren |
+| `make demo-webhook` | webhook-folyamat bemutatása |
+| `make test`, `make lint` | tesztek, statikus ellenőrzés |
+| `make check-repo` | repository-ellenőrzés |
+| `make obs-check` | Prometheus-szabályok és tesztjeik |
+| `make backup` | adatbázis-mentés |
+| `make restore-drill`, `make restore-drill-disaster` | helyreállítási próba (nem romboló / romboló) |
+| `make build` | az API image helyi buildje |
+| `make k8s-up`, `make k8s-down` | kind klaszter létrehozása / törlése |
+| `make clean-data` | leállítás és az adatvolume törlése |
+
+## Hibaelhárítás
+
+| Tünet | Ok és megoldás |
+|---|---|
+| `required variable GRAFANA_ADMIN_PASSWORD is missing a value` | régi `.env` vagy régi compose fájl; vedd fel a változót az `.env`-be (`GRAFANA_ADMIN_PASSWORD=admin-dev-only`) |
+| Két változó egy sorba került az `.env`-ben (pl. `WEBHOOK_URL=…GRAFANA_ADMIN_PASSWORD=…`) | hiányzó sortörés; külön sorba kell írni őket |
+| `cp: warning: behavior of -n is non-portable` | ártalmatlan figyelmeztetés |
+| `Found orphan containers` | ártalmatlan, az `up-obs` konténerei maradtak meg; `--remove-orphans` eltünteti |
+| `make: No rule to make target …` | régi Makefile; frissítsd a repót |
+| `make test` hibázik | Docker fusson, a virtuális környezetben legyen telepítve a `requirements-dev.txt` |
+| Az API nem lesz kész | `make ps`, `docker compose logs migrate api` |
+
+További hibák kezelése: [`docs/runbook-recovery.md`](docs/runbook-recovery.md) és a [`docs/gitops.md`](docs/gitops.md) hibaelhárítási táblázata.
+
+## Bizonyítékok
+
+Az [`evidence/`](evidence/README.md) mappa a futási kimeneteket tartalmazza, fájlonként a folyamatokhoz és a követelményekhez rendelve: helyi indítás és működés, idempotencia, tartós tárolás, webhook, katasztrófa-helyreállítás, GitOps (Argo CD, rollback, drift). A CI is ment bizonyítékot (`e2e-evidence`, `test-results`, `security-<verzió>` artifact).
 
 ## Dokumentáció
 
 - [Architektúra](docs/architecture.md)
+- [Felhasználói folyamatok](docs/user-flows.md)
+- [Architecture Decision Records (ADR)](docs/adr/)
+- [GitOps folyamat](docs/gitops.md)
+- [SLI/SLO és metrikák](docs/slo.md)
 - [Helyreállítási runbook](docs/runbook-recovery.md)
 - [Biztonsági megfontolások](docs/security.md)
-- [SLI/SLO és metrikák](docs/slo.md)
-- [Architecture Decision Records (ADR)](docs/adr/)
+- [Bizonyítékok](evidence/README.md)
+- [AI-használat szakmai dokumentációja](REPORT.md)
+
+## AI-használat
+
+Az AI-asszisztens használatát, az elfogadott és javított javaslatokat, valamint az ellenőrzés módszereit a [`REPORT.md`](REPORT.md) dokumentálja.
+
+## Ismert korlátok
+
+- A prod szinkron kézi lépés; a prod PR-hoz nincs kötelező reviewer.
+- A Prometheus és a Grafana csak a Compose stackben fut, a Kubernetes környezetekben nincs.
+- A webhook-értesítés egyszeri, hiba esetén nincs újrapróbálás.
+- A Redis nem tartós, és a Kubernetes környezetek Postgres-ének nincs automatikus mentése.
+- DNS-rebinding kockázat a névfeloldás és a kapcsolódás között; a teljes védelemhez egress-szűrés kellene.
+- A mentés kézi és helyi.
