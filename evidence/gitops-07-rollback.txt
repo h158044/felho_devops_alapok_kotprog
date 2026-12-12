@@ -1,0 +1,21 @@
+]633;E;echo "== előtte";9fc7f05e-0b64-4f90-8cf9-06f9e7a470cf]633;C== előtte
+2026-12-12T20:48:16+01:00
+a51acd4 chore: bump dev/staging image to 0.1.7
+NAME           SYNC STATUS   HEALTH STATUS
+watchdog-dev   Synced        Healthy
+NAME           READY   UP-TO-DATE   AVAILABLE   AGE     CONTAINERS   IMAGES                           SELECTOR
+watchdog-api   1/1     1            1           4d22h   api          ghcr.io/h158044/watchdog:0.1.7   app=watchdog-api
+== rollback után
+2026-12-12T20:49:49+01:00
+a4a167c Revert "chore: bump dev/staging image to 0.1.7"
+NAME           SYNC STATUS   HEALTH STATUS
+watchdog-dev   Synced        Healthy
+NAME           READY   UP-TO-DATE   AVAILABLE   AGE     CONTAINERS   IMAGES                           SELECTOR
+watchdog-api   1/1     1            1           4d23h   api          ghcr.io/h158044/watchdog:0.1.6   app=watchdog-api
+== visszaállás az új verzióra
+2026-12-12T20:52:28+01:00
+d91e95b Reapply "chore: bump dev/staging image to 0.1.7"
+NAME           SYNC STATUS   HEALTH STATUS
+watchdog-dev   Synced        Healthy
+NAME           READY   UP-TO-DATE   AVAILABLE   AGE     CONTAINERS   IMAGES                           SELECTOR
+watchdog-api   1/1     1            1           4d23h   api          ghcr.io/h158044/watchdog:0.1.7   app=watchdog-api

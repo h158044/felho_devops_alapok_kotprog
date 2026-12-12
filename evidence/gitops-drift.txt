@@ -1,0 +1,18 @@
+== előtte
+2026-12-12T20:45:13+01:00
+a51acd4 chore: bump dev/staging image to 0.1.7
+NAME           SYNC STATUS   HEALTH STATUS
+watchdog-dev   Synced        Healthy
+NAME           READY   UP-TO-DATE   AVAILABLE   AGE     CONTAINERS   IMAGES                           SELECTOR
+watchdog-api   1/1     1            1           4d22h   api          ghcr.io/h158044/watchdog:0.1.7   app=watchdog-api
+deployment.apps/watchdog-api scaled
+== kézi módosítás után
+NAME           READY   UP-TO-DATE   AVAILABLE   AGE
+watchdog-api   1/5     1            1           4d22h
+== selfHeal után
+2026-12-12T20:46:13+01:00
+a51acd4 chore: bump dev/staging image to 0.1.7
+NAME           SYNC STATUS   HEALTH STATUS
+watchdog-dev   Synced        Healthy
+NAME           READY   UP-TO-DATE   AVAILABLE   AGE     CONTAINERS   IMAGES                           SELECTOR
+watchdog-api   1/1     1            1           4d22h   api          ghcr.io/h158044/watchdog:0.1.7   app=watchdog-api
