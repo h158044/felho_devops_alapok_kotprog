@@ -112,13 +112,14 @@ Három környezet van a Helm chart értékfájljaival (`deploy/chart/ci-values/`
 
 A helyi fejlesztés Docker Compose-szal fut (`docker-compose.yml`); a Kubernetes-bemutató kind-on.
 
-## Megfigyelhetőség (jelenlegi állapot)
+## Megfigyelhetőség
 
-Az API (`/metrics`) és a worker (`:9100/metrics`) Prometheus-metrikát ad, a naplók JSON-ak `request_id`-val.
-A Compose-ban nincs Prometheus és Grafana, tehát a dashboard (`observability/grafana/dashboards/watchdog.json`)
-önmagában nem fut; a monitoring bemutatásának módja a docs/slo.md-ben rögzítendő.
+Az API (`/metrics/`) és a worker (`:9100/metrics`) Prometheus-metrikát ad, a naplók JSON-ak `request_id`-val.
+A `make up-obs` a Compose-stack fölé Prometheust és Grafanát indít (`docker-compose.observability.yml`); a szabályok
+(`observability/rules.yml`), a szabálytesztek és a dashboard (`observability/grafana/dashboards/watchdog.json`) a repóban vannak.
+Az SLI-k, SLO-k és a riasztások leírása: `docs/slo.md`. A Kubernetes környezetekben Prometheus nincs.
 
 ## Döntések
 
 ADR 0001 nyelv és keretrendszer · 0002 PostgreSQL · 0003 Redis-sor · 0004 Helm · 0005 idempotens feldolgozás ·
-0006 bemenetvalidáció és SSRF-védelem.
+0006 bemenetvalidáció és SSRF-védelem · 0007 infrastruktúra kódként és titokkezelés.
