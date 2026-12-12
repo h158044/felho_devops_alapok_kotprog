@@ -153,15 +153,15 @@ A GitHub Actions munkafolyamatok (`.github/workflows/`):
 | Workflow | Mikor | Mit csinál |
 |---|---|---|
 | `ci.yml` | minden push és pull request | lint, mypy, tesztek lefedettséggel (JUnit és coverage artifact); gitleaks a teljes historyn; Trivy fájlrendszer-vizsgálat; `check-repo`; Helm lint és kubeconform három környezetre; `promtool` szabályteszt; Compose e2e: `make up-obs`, füstpróba, mentés-visszaállítás és katasztrófa-próba, Prometheus-pillanatkép (`e2e-evidence` artifact) |
-| `release.yml` | `v*` tag push | image build és push GHCR-be, Trivy-jelentés, CycloneDX SBOM (artifact), biztonsági kapu (javítható CRITICAL esetén leáll), a dev és staging image tag átírása a gitben |
+| `release.yml` | `v*` tag push | először a teljes `ci.yml` lefut a tag commitján (hiba esetén a kiadás nem indul tovább), utána image build és push GHCR-be, Trivy-jelentés, CycloneDX SBOM (artifact), biztonsági kapu (javítható CRITICAL esetén leáll), a dev és staging image tag átírása a gitben |
 | `promote-prod.yml` | kézi indítás | a prod tag átírása külön ágon és pull request a `main` felé |
 
 ## Biztonság, artifactok, SBOM
 
 - **Titkok:** a repóban nincs titok; az `.env` kizárt, az `.env.example` csak helyi demóértéket tartalmaz. Gitleaks fut a CI-ben a teljes historyn. Kubernetesben a jelszót a `scripts/k8s-up.sh` futásidőben generálja, és Secretként él a klaszterben (nem kerül a gitbe).
 - **Artifactok:** az image `ghcr.io/<felhasználó>/watchdog:<verzió>`, a verzió a git tagből jön; nincs `latest` címke.
-- **Vizsgálat:** Trivy a fájlrendszerre (CI) és az image-re (release); a SBOM CycloneDX formátumú, release artifactként letölthető.
-- **Konténer-keményítés:** nem root felhasználó, `readOnlyRootFilesystem`, `capabilities: drop ALL`, `seccomp: RuntimeDefault`, pinelt base image.
+- **Vizsgálat:** Trivy a fájlrendszerre (CI, HIGH és CRITICAL esetén bukik) és az image-re (release: HIGH és CRITICAL jelentés, de a kapu csak javítható CRITICAL esetén áll le); a SBOM CycloneDX formátumú, release artifactként letölthető. Az image-vizsgálat ismert eredményét és az elfogadott kockázatot a `docs/security.md` írja le.
+- **Konténer-keményítés:** nem root felhasználó, `readOnlyRootFilesystem`, `capabilities: drop ALL`, `seccomp: RuntimeDefault`, verziócímkével rögzített base image (digest nélkül, lásd [`docs/security.md`](docs/security.md)).
 - **Bemenetvalidáció:** SSRF-védelem az API-ban és a workerben.
 
 Részletek, rotálás és elfogadott kockázatok: [`docs/security.md`](docs/security.md).
@@ -249,7 +249,8 @@ Az AI-asszisztens használatát, az elfogadott és javított javaslatokat, valam
 
 ## Ismert korlátok
 
-- A prod szinkron kézi lépés; a prod PR-hoz nincs kötelező reviewer.
+- A prod szinkron kézi lépés; a prod PR-hoz nincs kötelező reviewer, és a `main` branch protection a repóból nem igazolható (GitHub-beállítás).
+- Az image-kapu csak CRITICAL-ra áll le; a base image javítható HIGH találatai elfogadott kockázatok (`docs/security.md`). A base image és az Actions nincs digestre rögzítve.
 - A Prometheus és a Grafana csak a Compose stackben fut, a Kubernetes környezetekben nincs.
 - A webhook-értesítés egyszeri, hiba esetén nincs újrapróbálás.
 - A Redis nem tartós, és a Kubernetes környezetek Postgres-ének nincs automatikus mentése.

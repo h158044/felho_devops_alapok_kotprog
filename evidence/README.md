@@ -32,7 +32,7 @@ Ez a mappa a rendszer tényleges futási kimeneteit tartalmazza. A fájlok a há
 
 | Fájl | Mit igazol |
 |---|---|
-| `02-trivy-scan.txt` | a konténerkép Trivy-vizsgálata |
+| `02-trivy-scan.txt` | a `watchdog:0.1.5` image Trivy-vizsgálata (9 javítható HIGH, 0 CRITICAL; értelmezés: `docs/security.md`). A gitleaks-kimenet a CI-naplóban van, a repóban nincs |
 
 ## GitOps (Argo CD, Kubernetes)
 
