@@ -19,6 +19,8 @@ spec:
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           command: ["python", "-m", "watchdog.worker"]
           ports: [{containerPort: 9100}]
+          resources:
+{{ toYaml .Values.worker.resources | indent 12 }}
           envFrom:
             - secretRef: {name: {{ .Values.secretName }}}
           env:
@@ -26,6 +28,11 @@ spec:
             - {name: WEBHOOK_URL, value: {{ .Values.webhookUrl | quote }}}
           readinessProbe:
             httpGet: {path: /metrics, port: 9100}
+          livenessProbe:
+            httpGet: {path: /metrics, port: 9100}
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            failureThreshold: 3
           securityContext:
             runAsNonRoot: true
             runAsUser: 10001
