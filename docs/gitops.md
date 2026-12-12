@@ -9,7 +9,8 @@ A Git a single source of truth. A klaszter állapotát az Argo CD a Git repóbó
 ```mermaid
 flowchart LR
     A[git tag vX.Y.Z + push] --> B[Release workflow]
-    B --> C[Docker image build]
+    B --> CI[ci.yml: tesztek, vizsgálatok, e2e]
+    CI --> C[Docker image build]
     C --> D[(GHCR: watchdog:X.Y.Z)]
     D --> S[Trivy jelentés, SBOM, biztonsági kapu]
     S --> E[Bot commit: dev/staging tag átírása]
@@ -61,6 +62,7 @@ Minden pushra és pull requestre fut: lint, mypy, tesztek 70%-os lefedettségi k
 
 ### `release.yml` (Release)
 - Trigger: `v*` tag push.
+- Első lépés: a `ci` job meghívja a `ci.yml`-t (`workflow_call`) a tag commitján; a build job `needs: ci`, ezért hibás CI mellett nem épül image és nem íródik át egyik környezet tagje sem.
 - Lépések: GHCR login, image build és push (context: repó gyökere, Dockerfile: `services/api/Dockerfile`), Trivy-jelentés, CycloneDX SBOM (mindkettő artifactként), biztonsági kapu (javítható CRITICAL sebezhetőség esetén leáll), végül a `dev.yaml` és `staging.yaml` `image.tag` értékének átírása (`yq`), commit és push.
 - A verzió a tagből jön a `v` nélkül (pl. `v0.1.7` → `0.1.7`).
 
