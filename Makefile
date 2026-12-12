@@ -1,4 +1,4 @@
-.PHONY: up down clean-data ps logs smoke test lint check-repo build k8s-up k8s-down up-obs obs-check backup restore-drill restore-drill-disaster
+.PHONY: up down clean-data ps logs smoke test lint check-repo build k8s-up k8s-down up-obs obs-check backup restore-drill restore-drill-disaster demo-webhook
 up:
 	cp -n .env.example .env || true
 	docker compose up --build -d
@@ -38,3 +38,5 @@ restore-drill:
 	sh scripts/restore-drill.sh verify
 restore-drill-disaster:
 	CONFIRM=yes sh scripts/restore-drill.sh disaster
+demo-webhook:
+	sh scripts/demo-webhook.sh
