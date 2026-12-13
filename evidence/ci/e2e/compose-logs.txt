@@ -1,0 +1,113 @@
+redis-1   | 1:C 12 Dec 2026 22:22:43.817 # WARNING Memory overcommit must be enabled! Without it, a background save or replication may fail under low memory condition. Being disabled, it can also cause failures without low memory condition, see https://github.com/jemalloc/jemalloc/issues/1328. To fix this issue add 'vm.overcommit_memory = 1' to /etc/sysctl.conf and then reboot or run the command 'sysctl vm.overcommit_memory=1' for this to take effect.
+redis-1   | 1:C 12 Dec 2026 22:22:43.817 * oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+redis-1   | 1:C 12 Dec 2026 22:22:43.817 * Redis version=7.4.12, bits=64, commit=00000000, modified=0, pid=1, just started
+api-1     | INFO:     Started server process [1]
+worker-1  | {"ts": "2026-12-12 22:22:53,812", "level": "INFO", "logger": "httpx", "msg": "HTTP Request: GET https://example.com/ \"HTTP/1.1 200 OK\"", "request_id": "-"}
+worker-1  | {"ts": "2026-12-12 22:22:53,817", "level": "INFO", "logger": "worker", "msg": "checked target=1 ok=True ms=50", "request_id": "-"}
+worker-1  | {"ts": "2026-12-12 22:22:57,985", "level": "INFO", "logger": "worker", "msg": "SIGTERM received, shutting down after current job", "request_id": "-"}
+worker-1  | {"ts": "2026-12-12 22:22:59,876", "level": "INFO", "logger": "worker", "msg": "worker stopped", "request_id": "-"}
+redis-1   | 1:C 12 Dec 2026 22:22:43.817 # Warning: no config file specified, using the default config. In order to specify a config file use redis-server /path/to/redis.conf
+redis-1   | 1:M 12 Dec 2026 22:22:43.817 * monotonic clock: POSIX clock_gettime
+redis-1   | 1:M 12 Dec 2026 22:22:43.818 * Running mode=standalone, port=6379.
+redis-1   | 1:M 12 Dec 2026 22:22:43.818 * Server initialized
+redis-1   | 1:M 12 Dec 2026 22:22:43.818 * Ready to accept connections tcp
+api-1     | INFO:     Waiting for application startup.
+db-1      | The files belonging to this database system will be owned by user "postgres".
+api-1     | INFO:     Application startup complete.
+db-1      | This user must also own the server process.
+worker-1  | {"ts": "2026-12-12 22:23:05,647", "level": "INFO", "logger": "httpx", "msg": "HTTP Request: GET https://example.com/ \"HTTP/1.1 200 OK\"", "request_id": "-"}
+worker-1  | {"ts": "2026-12-12 22:23:05,650", "level": "INFO", "logger": "worker", "msg": "checked target=1 ok=True ms=45", "request_id": "-"}
+worker-1  | {"ts": "2026-12-12 22:23:05,695", "level": "INFO", "logger": "httpx", "msg": "HTTP Request: GET https://example.com/ \"HTTP/1.1 200 OK\"", "request_id": "-"}
+worker-1  | {"ts": "2026-12-12 22:23:05,700", "level": "INFO", "logger": "worker", "msg": "checked target=2 ok=True ms=43", "request_id": "-"}
+api-1     | INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+api-1     | INFO:     172.18.0.1:60010 - "GET /readyz HTTP/1.1" 200 OK
+api-1     | INFO:     172.18.0.1:60024 - "GET /healthz HTTP/1.1" 200 OK
+api-1     | INFO:     172.18.0.1:60026 - "GET /readyz HTTP/1.1" 200 OK
+api-1     | INFO:     172.18.0.1:60040 - "POST /targets HTTP/1.1" 422 Unprocessable Entity
+api-1     | INFO:     172.18.0.1:60056 - "POST /targets HTTP/1.1" 422 Unprocessable Entity
+api-1     | INFO:     172.18.0.1:60060 - "POST /targets HTTP/1.1" 422 Unprocessable Entity
+api-1     | INFO:     172.18.0.1:60064 - "POST /targets HTTP/1.1" 422 Unprocessable Entity
+api-1     | {"ts": "2026-12-12 22:22:53,391", "level": "INFO", "logger": "api", "msg": "target created id=1", "request_id": "9e6a3cfb56de"}
+api-1     | INFO:     172.18.0.1:60076 - "POST /targets HTTP/1.1" 201 Created
+api-1     | INFO:     172.18.0.1:60086 - "GET /targets/1/checks HTTP/1.1" 200 OK
+api-1     | INFO:     127.0.0.1:42754 - "GET /healthz HTTP/1.1" 200 OK
+api-1     | INFO:     172.18.0.1:60096 - "GET /targets/1/checks HTTP/1.1" 200 OK
+api-1     | INFO:     Shutting down
+api-1     | INFO:     Waiting for application shutdown.
+db-1      | 
+db-1      | The database cluster will be initialized with locale "en_US.utf8".
+api-1     | INFO:     Application shutdown complete.
+api-1     | INFO:     Finished server process [1]
+api-1     | INFO:     Started server process [1]
+api-1     | INFO:     Waiting for application startup.
+api-1     | INFO:     Application startup complete.
+api-1     | INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+api-1     | INFO:     172.18.0.1:48932 - "GET /readyz HTTP/1.1" 200 OK
+api-1     | INFO:     172.18.0.1:48938 - "GET /healthz HTTP/1.1" 200 OK
+api-1     | INFO:     172.18.0.1:48946 - "GET /readyz HTTP/1.1" 200 OK
+api-1     | INFO:     172.18.0.1:48956 - "POST /targets HTTP/1.1" 422 Unprocessable Entity
+api-1     | INFO:     172.18.0.1:48966 - "POST /targets HTTP/1.1" 422 Unprocessable Entity
+api-1     | INFO:     172.18.0.1:48974 - "POST /targets HTTP/1.1" 422 Unprocessable Entity
+api-1     | INFO:     172.18.0.1:48982 - "POST /targets HTTP/1.1" 422 Unprocessable Entity
+api-1     | {"ts": "2026-12-12 22:23:04,973", "level": "INFO", "logger": "api", "msg": "target created id=2", "request_id": "978863da766e"}
+api-1     | INFO:     172.18.0.1:48984 - "POST /targets HTTP/1.1" 201 Created
+api-1     | INFO:     172.18.0.1:49000 - "GET /targets/2/checks HTTP/1.1" 200 OK
+api-1     | INFO:     172.18.0.1:49006 - "GET /targets/2/checks HTTP/1.1" 200 OK
+api-1     | INFO:     172.18.0.1:49020 - "GET /metrics/ HTTP/1.1" 200 OK
+api-1     | INFO:     127.0.0.1:48130 - "GET /healthz HTTP/1.1" 200 OK
+db-1      | The default database encoding has accordingly been set to "UTF8".
+db-1      | The default text search configuration will be set to "english".
+db-1      | 
+db-1      | Data page checksums are disabled.
+db-1      | 
+db-1      | fixing permissions on existing directory /var/lib/postgresql/data ... ok
+db-1      | creating subdirectories ... ok
+db-1      | selecting dynamic shared memory implementation ... posix
+db-1      | selecting default max_connections ... 100
+db-1      | selecting default shared_buffers ... 128MB
+db-1      | selecting default time zone ... Etc/UTC
+db-1      | creating configuration files ... ok
+db-1      | running bootstrap script ... ok
+db-1      | performing post-bootstrap initialization ... ok
+db-1      | syncing data to disk ... ok
+db-1      | 
+db-1      | 
+db-1      | Success. You can now start the database server using:
+db-1      | 
+db-1      | initdb: warning: enabling "trust" authentication for local connections
+db-1      | initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
+db-1      |     pg_ctl -D /var/lib/postgresql/data -l logfile start
+db-1      | 
+db-1      | waiting for server to start....2026-12-12 22:22:44.696 UTC [48] LOG:  starting PostgreSQL 16.4 (Debian 16.4-1.pgdg120+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14) 12.2.0, 64-bit
+db-1      | 2026-12-12 22:22:44.696 UTC [48] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+db-1      | 2026-12-12 22:22:44.756 UTC [51] LOG:  database system was shut down at 2026-12-12 22:22:44 UTC
+db-1      | 2026-12-12 22:22:44.763 UTC [48] LOG:  database system is ready to accept connections
+db-1      |  done
+db-1      | server started
+db-1      | CREATE DATABASE
+db-1      | 
+db-1      | 
+db-1      | /usr/local/bin/docker-entrypoint.sh: ignoring /docker-entrypoint-initdb.d/*
+db-1      | 
+db-1      | waiting for server to shut down...2026-12-12 22:22:44.886 UTC [48] LOG:  received fast shutdown request
+db-1      | .2026-12-12 22:22:44.886 UTC [48] LOG:  aborting any active transactions
+db-1      | 2026-12-12 22:22:44.888 UTC [48] LOG:  background worker "logical replication launcher" (PID 54) exited with exit code 1
+db-1      | 2026-12-12 22:22:44.889 UTC [49] LOG:  shutting down
+db-1      | 2026-12-12 22:22:44.889 UTC [49] LOG:  checkpoint starting: shutdown immediate
+db-1      | 2026-12-12 22:22:45.024 UTC [49] LOG:  checkpoint complete: wrote 922 buffers (5.6%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.082 s, sync=0.011 s, total=0.136 s; sync files=301, longest=0.009 s, average=0.001 s; distance=4255 kB, estimate=4255 kB; lsn=0/1912108, redo lsn=0/1912108
+db-1      | 2026-12-12 22:22:45.031 UTC [48] LOG:  database system is shut down
+db-1      |  done
+db-1      | server stopped
+db-1      | 
+db-1      | PostgreSQL init process complete; ready for start up.
+db-1      | 
+db-1      | 2026-12-12 22:22:45.106 UTC [1] LOG:  starting PostgreSQL 16.4 (Debian 16.4-1.pgdg120+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14) 12.2.0, 64-bit
+db-1      | 2026-12-12 22:22:45.106 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+db-1      | 2026-12-12 22:22:45.106 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+db-1      | 2026-12-12 22:22:45.107 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+db-1      | 2026-12-12 22:22:45.109 UTC [64] LOG:  database system was shut down at 2026-12-12 22:22:45 UTC
+db-1      | 2026-12-12 22:22:45.114 UTC [1] LOG:  database system is ready to accept connections
+db-1      | 2026-12-12 22:22:57.701 UTC [62] LOG:  checkpoint starting: immediate force wait
+db-1      | 2026-12-12 22:22:57.777 UTC [62] LOG:  checkpoint complete: wrote 84 buffers (0.5%); 1 WAL file(s) added, 0 removed, 0 recycled; write=0.002 s, sync=0.001 s, total=0.077 s; sync files=57, longest=0.001 s, average=0.001 s; distance=4540 kB, estimate=4540 kB; lsn=0/1D81520, redo lsn=0/1D814E8
+db-1      | 2026-12-12 22:23:00.540 UTC [210] ERROR:  relation "targets" does not exist at character 30
+db-1      | 2026-12-12 22:23:00.540 UTC [210] STATEMENT:  SELECT (SELECT count(*) FROM targets) || ' ' || (SELECT count(*) FROM checks);

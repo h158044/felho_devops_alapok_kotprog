@@ -1,0 +1,9 @@
+sh scripts/restore-drill.sh verify
+[22:22:56] 1/5 az éles adatbázis sorszáma (mentés előtt): 1 1
+[22:22:56] 2/5 mentés
+mentés kész: backups/watchdog-20261212T222256Z.dump (6581 bájt)
+[22:22:56] 3/5 visszaállítás a watchdog_restore nevű ideiglenes adatbázisba
+NOTICE:  database "watchdog_restore" does not exist, skipping
+[22:22:57] 4/5 sorszámok (targets checks): mentés előtt=1 1, visszaállított=1 1, mentés után=1 1
+[22:22:57] 5/5 ideiglenes adatbázis törlése
+[22:22:57] OK: a mentés visszaállítható és tartalma egyezik (backups/watchdog-20261212T222256Z.dump)

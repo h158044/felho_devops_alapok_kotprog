@@ -1,0 +1,3 @@
+completed	success	Ci demo	Watchdog CI	ci-demo	pull_request	47695967027	54s	2026-12-06T20:10:35Z
+completed	success	fix: worker es logic javitasa	Watchdog CI	ci-demo	push	47695626094	42s	2026-12-06T20:07:21Z
+completed	failure	demo: szandekosan hibas worker es logic	Watchdog CI	ci-demo	push	47694892783	39s	2026-12-06T20:00:33Z
