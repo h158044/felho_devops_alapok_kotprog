@@ -8,7 +8,7 @@ Az ütemezést (mikor esedékes egy ellenőrzés) el kell választani a végreha
 
 ## Döntés
 Redis lista: a worker `LPUSH`-sal teszi be az esedékes ellenőrzést, `BRPOP`-pal veszi ki. A kézbesítés legalább egyszeri
-(at-least-once). Az adatbázisban az egyedi kulcs miatt a második feldolgozás nem hoz létre duplikátumot (ADR 0005).
+(at-least-once). Az adatbázisban az egyedi kulcs miatt a második feldolgozás nem hoz létre duplikált sort (ADR 0005; a feldolgozás maga ilyenkor is lefut).
 
 ## Alternatívák
 - Csak Postgres lekérdezésként (SKIP LOCKED sorból dolgozva): kevesebb komponens, de az ütemezés és a lassú lekérések

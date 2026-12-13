@@ -25,14 +25,14 @@ Három folyamat, köztük két hiba- és helyreállítási útvonal. Mindegyikn�
 3. Az API elmenti a célpontot a PostgreSQL `targets` táblájába (`status = unknown`, `next_check_at` = most), és `201`-gyel visszaadja az azonosítót.
 4. A worker ütemező ciklusa kiválasztja az esedékes célpontokat (`FOR UPDATE SKIP LOCKED`), a feladatot a Redis `checks` sorába teszi, és előrébb viszi a `next_check_at` értéket.
 5. A worker kiveszi a feladatot, lekéri az URL-t (5 s időkorlát, átirányítás nélkül, a feloldott címek ellenőrzésével).
-6. Az eredmény a `checks` táblába kerül (`ok`, `status_code`, `latency_ms`). A `(target_id, scheduled_for)` egyedi kulcs miatt ugyanaz a feladat kétszer nem hoz létre duplikátumot.
+6. Az eredmény a `checks` táblába kerül (`ok`, `status_code`, `latency_ms`). A `(target_id, scheduled_for)` egyedi kulcs miatt ugyanaz a feladat kétszer nem hoz létre duplikált sort. (A duplikált üzenet feldolgozása ettől még lefut, lásd ADR 0005.)
 7. A felhasználó a `GET /targets/{id}/checks` hívással lekérdezi az utolsó 50 ellenőrzést.
 
 **Hibaág: érvénytelen bemenet.** Hibás URL, `interval_s` a tartományon kívül, `localhost` vagy `169.254.169.254` esetén az API `422`-t ad, és semmi nem kerül az adatbázisba. A smoke teszt ezt négy esettel ellenőrzi.
 
 **Várt eredmény.** A célpont újraindítás után is megvan (tartós tárolás), az ellenőrzések rendszeresen érkeznek.
 
-**Bizonyíték.** `evidence/01-api-functional-test.txt` (422 és 201), `01-local-system-start.txt`, `01-background-worker.txt`, `01-persistent-storage.txt`, `01-persistence-after-restart.txt`, `01-idempotency-test.txt`.
+**Bizonyíték.** `evidence/01-api-functional-test.txt` (422 és 201), `01-local-system-start.txt`, `01-background-worker.txt`, `01-persistent-storage.txt`, `01-persistence-after-restart.txt`, `01-idempotency-test.txt`; a CI-ben futott füstpróba: `evidence/ci/e2e/smoke.txt`.
 
 ---
 
@@ -113,6 +113,6 @@ A `make restore-drill-disaster` ugyanezt futtatja, de a kimenet mentéséhez a f
 
 **Automatikus ellenőrzés.** A CI `e2e` jobja mindkét módot lefuttatja, a kimenet a `e2e-evidence` artifactban van. A teljes eljárás a [runbookban](runbook-recovery.md#adatvesztés-vagy-sérült-adatbázis) található.
 
-**Bizonyíték.** Futtatás után `evidence/flow3-restore-disaster.txt` (benne az RTO/RPO sor).
+**Bizonyíték.** `evidence/flow3-restore-disaster.txt` (helyi futás, RTO 11 mp) és a CI-ben futott `evidence/ci/e2e/restore-disaster.txt` (RTO 8 mp), mindkettőben az RTO/RPO sor. Mindkét futás kis adatmennyiségen készült (helyi: 9 célpont és 3984 ellenőrzés; CI: 1 célpont és 1 ellenőrzés), ezért az RTO nem terhelt rendszerre vonatkozik.
 
 **Kapcsolódó helyreállítás: hibás verzió visszavonása (Kubernetes).** Ha nem az adat, hanem egy új verzió a hiba, a Git-commit visszavonása (`git revert`) a megoldás, az Argo CD visszaállítja az előző image-et. Bizonyíték: [`evidence/gitops-07-rollback.txt`](../evidence/gitops-07-rollback.txt).

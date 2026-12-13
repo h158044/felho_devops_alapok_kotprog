@@ -1,5 +1,7 @@
 # Watchdog – URL-figyelő szolgáltatás
 
+[![CI](https://github.com/h158044/felho_devops_alapok_kotprog/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/h158044/felho_devops_alapok_kotprog/actions/workflows/ci.yml)
+
 Felhő és DevOps alapok kötelező program. A Watchdog egy egy fő által fejleszthető és üzemeltethető URL-monitorozó rendszer: a megadott HTTP/HTTPS célpontokat időközönként ellenőrzi, az eredményeket PostgreSQL-ben tárolja, és állapotváltáskor (le, majd helyreáll) opcionális webhook-értesítést küld.
 
 A repository a teljes életciklust lefedi: helyi környezet, tesztek és CI, biztonsági vizsgálat és SBOM, Helm alapú telepítés három környezetbe, GitOps (Argo CD), megfigyelhetőség SLO-kkal, mentés és helyreállítási próba.
@@ -44,7 +46,7 @@ flowchart LR
 - **FastAPI API:** célpontok felvétele és eredmények lekérdezése; health, readiness, Prometheus metrikák.
 - **Worker:** esedékes ellenőrzések ütemezése, URL-ek lekérése, eredmények rögzítése, értesítés.
 - **PostgreSQL:** tartós tároló (`targets`, `checks`); a séma Alembic migrációval jön létre.
-- **Redis:** feldolgozási sor; a feldolgozás idempotens (egyedi kulcs: `target_id`, `scheduled_for`).
+- **Redis:** feldolgozási sor; az adatírás idempotens (egyedi kulcs: `target_id`, `scheduled_for`; a duplikált üzenet nem hoz létre második sort, de feldolgozása lefut, lásd ADR 0005).
 - **Webhook:** opcionális jelzés `up`/`down` állapotváltáskor.
 
 A részletes adatfolyamot, adatmodellt, hibamódokat, méretezési becsléseket és biztonsági határokat a [`docs/architecture.md`](docs/architecture.md) írja le, a döntések indoklása az [`docs/adr/`](docs/adr/) mappában van.
@@ -146,7 +148,7 @@ make lint    # ruff, ruff format --check, mypy
 make check-repo   # repository-higiénia (hivatkozások, kötelező fájlok, nincs titok, nincs :latest)
 ```
 
-A tesztek valódi PostgreSQL-lel és Redisszel futnak (helyben testcontainers, CI-ben service container). Lefedett: API-validáció, SSRF-szabályok, az ellenőrzés (`probe`), az idempotens feldolgozás, a kettős sorba tétel tiltása és az értesítés csak állapotváltáskor.
+A tesztek valódi PostgreSQL-lel és Redisszel futnak (helyben testcontainers, CI-ben service container). A CI-futás (2026-12-12, `evidence/ci/test-results/junit.xml`) 52 tesztesetet futtatott hiba nélkül, a soralapú lefedettség 88,1% (a küszöb 70%); a nyers jelentés az `evidence/ci/test-results/` mappában van, a futások listája az `evidence/ci-runs.txt` fájlban. Lefedett: API-validáció, SSRF-szabályok, az ellenőrzés (`probe`), az idempotens feldolgozás, a kettős sorba tétel tiltása és az értesítés csak állapotváltáskor.
 
 A GitHub Actions munkafolyamatok (`.github/workflows/`):
 
@@ -158,9 +160,9 @@ A GitHub Actions munkafolyamatok (`.github/workflows/`):
 
 ## Biztonság, artifactok, SBOM
 
-- **Titkok:** a repóban nincs titok; az `.env` kizárt, az `.env.example` csak helyi demóértéket tartalmaz. Gitleaks fut a CI-ben a teljes historyn. Kubernetesben a jelszót a `scripts/k8s-up.sh` futásidőben generálja, és Secretként él a klaszterben (nem kerül a gitbe).
+- **Titkok:** a repóban nincs titok; az `.env` kizárt, az `.env.example` csak helyi demóértéket tartalmaz. Gitleaks fut a CI-ben a teljes historyn; a helyi futás eredménye (36 commit, nincs találat) az `evidence/gitleaks.txt` fájlban van. Kubernetesben a jelszót a `scripts/k8s-up.sh` futásidőben generálja, és Secretként él a klaszterben (nem kerül a gitbe). A webhook URL jelenleg a Helm értékfájlból (`webhookUrl`) kerül a podokba, nem Secretből: a demóban üres, érzékeny (tokent tartalmazó) URL-hez Secretre kellene cserélni (`docs/security.md`). A jelszórotálás leírt, de nincs kipróbálva.
 - **Artifactok:** az image `ghcr.io/<felhasználó>/watchdog:<verzió>`, a verzió a git tagből jön; nincs `latest` címke.
-- **Vizsgálat:** Trivy a fájlrendszerre (CI, HIGH és CRITICAL esetén bukik) és az image-re (release: HIGH és CRITICAL jelentés, de a kapu csak javítható CRITICAL esetén áll le); a SBOM CycloneDX formátumú, release artifactként letölthető. Az image-vizsgálat ismert eredményét és az elfogadott kockázatot a `docs/security.md` írja le.
+- **Vizsgálat:** Trivy a fájlrendszerre (CI, HIGH és CRITICAL esetén bukik) és az image-re (release: HIGH és CRITICAL jelentés, de a kapu csak javítható CRITICAL esetén áll le); a SBOM CycloneDX formátumú, release artifactként letölthető. A `0.1.7` image jelentése és SBOM-ja a repóban is megvan (`evidence/trivy-0.1.7.txt`: 9 javítható HIGH, 0 CRITICAL, mind az alap operációs rendszer csomagjaiban; `evidence/sbom-0.1.7.cdx.json`: 122 komponens). Az eredmény értelmezését és az elfogadott kockázatot a `docs/security.md` írja le.
 - **Konténer-keményítés:** nem root felhasználó, `readOnlyRootFilesystem`, `capabilities: drop ALL`, `seccomp: RuntimeDefault`, verziócímkével rögzített base image (digest nélkül, lásd [`docs/security.md`](docs/security.md)).
 - **Bemenetvalidáció:** SSRF-védelem az API-ban és a workerben.
 
@@ -229,7 +231,7 @@ További hibák kezelése: [`docs/runbook-recovery.md`](docs/runbook-recovery.md
 
 ## Bizonyítékok
 
-Az [`evidence/`](evidence/README.md) mappa a futási kimeneteket tartalmazza, fájlonként a folyamatokhoz és a követelményekhez rendelve: helyi indítás és működés, idempotencia, tartós tárolás, webhook, katasztrófa-helyreállítás, GitOps (Argo CD, rollback, drift). A CI is ment bizonyítékot (`e2e-evidence`, `test-results`, `security-<verzió>` artifact).
+Az [`evidence/`](evidence/README.md) mappa a futási kimeneteket tartalmazza, fájlonként a folyamatokhoz és a követelményekhez rendelve: helyi indítás és működés, idempotencia, tartós tárolás, webhook, katasztrófa-helyreállítás, GitOps (Argo CD, rollback, drift). A CI futási eredményei is a repóban vannak: a futások listája (`ci-runs.txt`), az e2e-kimenetek és a tesztjelentések (`ci/`), a biztonsági vizsgálatok (`trivy-0.1.7.txt`, `sbom-0.1.7.cdx.json`, `gitleaks.txt`). A CI ezeket artifactként (`e2e-evidence`, `test-results`, `security-<verzió>`) is menti, de az artifactok idővel lejárnak.
 
 ## Dokumentáció
 
@@ -253,6 +255,11 @@ Az AI-asszisztens használatát, az elfogadott és javított javaslatokat, valam
 - Az image-kapu csak CRITICAL-ra áll le; a base image javítható HIGH találatai elfogadott kockázatok (`docs/security.md`). A base image és az Actions nincs digestre rögzítve.
 - A Prometheus és a Grafana csak a Compose stackben fut, a Kubernetes környezetekben nincs.
 - A webhook-értesítés egyszeri, hiba esetén nincs újrapróbálás.
+- A duplikált üzenet nem hoz létre második `checks` sort (egyedi kulcs), de a feldolgozása lefut: a `rowcount == 0` védelem nem működik (`-1` az érték), ezért egy felesleges lekérés és többszörösen számolt `checks_total` lehetséges (ADR 0005).
 - A Redis nem tartós, és a Kubernetes környezetek Postgres-ének nincs automatikus mentése.
 - DNS-rebinding kockázat a névfeloldás és a kapcsolódás között; a teljes védelemhez egress-szűrés kellene.
 - A mentés kézi és helyi.
+- A webhook URL Helm-értékből jön, nem Secretből; a Secret-alapú kezelés nincs megvalósítva. A jelszórotálás és a Secret-csere leírt, de nincs kipróbálva.
+- A `v0.1.7` Release futás (1 p 14 mp) rövidebb, mint egy teljes CI-futás (kb. 1 p 50 mp), ezért az feltehetően még a `ci.yml` meghívása (`needs: ci`) előtti workflow-változattal készült. A kiadási kapu futási bizonyítéka új tag (pl. `v0.1.8`) kiadásával készíthető.
+- A mért SLO-értékek (`docs/slo.md`) generált forgalom nélkül készültek, ezért inkább a mérés működését, mint a terhelhetőséget igazolják.
+- Az adatbázis-migrációk visszafelé kompatibilitását csak egyetlen (kezdeti) migráció fedi; séma-módosító kiadás visszavonása nincs kipróbálva (`docs/gitops.md`).

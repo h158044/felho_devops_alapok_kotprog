@@ -73,7 +73,7 @@ git push
 ```
 
 A dev és staging automatikusan szinkronizál, a prod kézi Sync-et igényel.
-Az adatbázissémát ez nem állítja vissza.
+Az adatbázissémát ez nem állítja vissza; az Alembic `downgrade` jelenleg a táblákat törli, ezért sémaváltozás visszavonásához mentésből kell visszaállítani (lásd fent).
 
 ## Kipróbálás
 
@@ -84,10 +84,10 @@ Az adatbázissémát ez nem állítja vissza.
 
 ```bash
 mkdir -p evidence
-make restore-drill-disaster 2>&1 | tee evidence/restore-disaster.txt
+make restore-drill-disaster 2>&1 | tee evidence/flow3-restore-disaster.txt
 ```
 
-A próba közvetlenül az incidens előtt készít mentést, ezért az ott kiírt RPO = 0 éles helyzetben nem garantált.
+A próba közvetlenül az incidens előtt készít mentést, ezért az ott kiírt RPO = 0 éles helyzetben nem garantált. A próba kimenetei: `evidence/flow3-restore-disaster.txt` (helyi, RTO 11 mp) és `evidence/ci/e2e/restore-disaster.txt` (CI, RTO 8 mp); mindkettő kis adatmennyiségen készült (helyi: 9 célpont és 3984 ellenőrzés; CI: 1 célpont és 1 ellenőrzés).
 
 ## Nem lefedett
 

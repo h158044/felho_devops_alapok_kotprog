@@ -145,6 +145,9 @@ Az `evidence/` mappában található fájlok:
 | `gitops-07-rollback.txt` | Rollback és visszaállás Git reverttel |
 | `gitops-08-tagek.txt` | Kiadási tagek |
 | `gitops-09-curl-dev.txt`, `gitops-10-curl-prod.txt` | Az API válaszol dev és prod környezetben |
+| `gitops-12-release-0.1.6-argocd.txt`, `gitops-13-image-tagek-0.1.6.txt` | A 0.1.6 kiadás az Argo CD-ban és az image-címkék környezetenként (promóció) |
+| `gitops-setup.txt` | Az Argo CD telepítése és a környezetek beállítása |
+| `ci-runs.txt` | A Release és CI futások listája (a kiadási lánc sikeres és sikertelen futásai) |
 | `gitops-11-curl-hibas-dev.txt` | Hibás kérésre 422 válasz |
 | `gitops-drift.txt` | A selfHeal visszaállítja a kézi módosítást |
 
@@ -166,8 +169,10 @@ Az `evidence/` mappában található fájlok:
 - A prod PR-hoz nincs kötelező reviewer vagy branch protection.
 - A titkok a `k8s-up.sh` scriptben jönnek létre, éles környezetben külső secret kezelő (pl. Sealed Secrets, External Secrets) javasolt.
 - A bot a `main` ágra pusholja a tag frissítést, branch protection mellett ehhez külön engedély vagy PR-alapú folyamat kell.
+- A `release.yml` a `ci.yml`-t a tag commitján meghívja (`needs: ci`). A `v0.1.7` Release futás (1 p 14 mp) rövidebb egy teljes CI-futásnál, ezért feltehetően még a kapu bevezetése előtti változattal készült; a kapu futási bizonyítéka új tag kiadásával készíthető.
+- **Adatbázis-séma és visszaállítás.** A `git revert` csak az image-et állítja vissza. Jelenleg egyetlen (kezdeti) migráció van; a `downgrade` törli a táblákat, ezért éles adatnál nem használható, és séma-módosító kiadás visszavonása nincs kipróbálva. A visszavonhatóság feltétele a visszafelé kompatibilis migráció: először bővítés (új oszlop opcionálisan), a régi elem törlése csak egy későbbi kiadásban. A migráció az Argo CD `Sync` hookjaként fut a kiadás előtt (`migrate-job.yaml`).
 
-## 9. Kipróbálás eredménye (2026-12-12, dev környezet)
+## 9. Kipróbálás eredménye 
 
 | Próba | Mi történt | Bizonyíték |
 |---|---|---|

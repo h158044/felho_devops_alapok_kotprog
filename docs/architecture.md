@@ -66,7 +66,7 @@ ismételt `down` vagy `up` eredménynél nem. Az `unknown → up` nem értesít.
 | Worker összeomlik üzenet közben | az üzenet elveszhet; ha a sorba írás után történik, duplikátum lehet | a `UNIQUE` kulcs miatt a duplikátum ártalmatlan |
 | Worker SIGTERM | az aktuális feladat után leáll | a Kubernetes `terminationGracePeriodSeconds` ad rá időt |
 
-A kézbesítés *legalább egyszeri* (at-least-once), a hatás *pontosan egyszeri* a `UNIQUE` kulcs és az `ON CONFLICT DO NOTHING` miatt.
+A kézbesítés *legalább egyszeri* (at-least-once). Az adatbázisban a hatás egyszeri: a `UNIQUE` kulcs és az `ON CONFLICT DO NOTHING` miatt egy üzenetből legfeljebb egy `checks` sor lesz. A duplikált üzenet feldolgozása viszont nem áll meg a beszúrás után (a `rowcount == 0` feltétel nem működik, lásd ADR 0005), ezért egy felesleges lekérést és egy többszörösen számolt `checks_total` értéket okozhat.
 
 ## Méretezés és korlátok
 

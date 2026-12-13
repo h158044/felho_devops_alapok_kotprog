@@ -29,6 +29,7 @@ ismételhetők (a script idempotens: létező klasztert és Secretet nem ír fel
 - Kubernetesben a jelszót a `k8s-up.sh` futásidőben generálja (`openssl rand`), `watchdog-secrets` Secretként él a
   klaszterben, a chart csak a nevére hivatkozik (`secretName`).
 - A CI-ben a registry-hozzáférés a beépített `GITHUB_TOKEN`, külön titok nincs.
+- A webhook URL jelenleg Helm-értékként (`webhookUrl`) jut a podokba, nem Secretből. A demóban üres; tokent tartalmazó URL-nél ez a titok gitbe kerülését jelentené, ezért az éles használathoz Secretre kellene cserélni. Ez ismert, el nem készült javítás.
 - Ellenőrzés: gitleaks a teljes historyn (CI), `make check-repo`.
 
 ## Alternatívák
@@ -43,4 +44,4 @@ ismételhetők (a script idempotens: létező klasztert és Secretet nem ír fel
   (újraépítésnél az adatbázis-jelszó új, a PVC-ben lévő régi adatbázisnál ez eltérést okozhat, ezért az adatot a mentés hordozza,
   nem a klaszter).
 - A kind klaszter konfigurációja nincs fájlban rögzítve (alapbeállítások). Ha portok vagy csomópontok számát kell rögzíteni, `kind` konfigurációs fájlt kell felvenni.
-- A titkok rotálása kézi (`docs/security.md`).
+- A titkok rotálása kézi és nincs kipróbálva (`docs/security.md`). A Kubernetes Secret nyugalmi állapotban nincs külön titkosítva.

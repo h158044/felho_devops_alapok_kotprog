@@ -82,7 +82,9 @@ A riasztások a Prometheus felületén jelennek meg. Alertmanager és külső é
 - Ha az API teljesen leáll, nem érkeznek kérések, ezért a hibaarány-riasztás nem feltétlenül jelez. Ezt az `up` metrika alapú riasztás fedi le.
 - Az `overdue_targets` az ütemezés késését méri, a sorban várakozást nem. A várakozást a `queue_length` mutatja.
 - Adatbázis-kiesés alatt az `overdue_targets` az utolsó ismert értéken maradhat.
-- A Kubernetes környezetekben nincs Prometheus konfigurálva. A megfigyelhetőség a Docker Compose stackben működik.
+- A Kubernetes környezetekben nincs Prometheus konfigurálva. A megfigyelhetőség a Docker Compose stackben működik. Ez tudatos egyszerűsítés: egy fős bemutatónál a Compose stack a megfigyelhetőség referencia-környezete, a Kubernetesen futó podok ugyanazt a kódot és ugyanazokat a metrikavégpontokat (`/metrics/`, `:9100/metrics`) adják. Kubernetesen a Prometheus és a Grafana (pl. kube-prometheus-stack) a Helm chartba illesztve lenne a következő lépés; ez nem készült el.
+- A naplók strukturáltak (JSON, `request_id`), de naplóaggregáció nincs: a naplók a konténerekből (`docker compose logs`) olvashatók, a dashboardon nem jelennek meg. Az API hozzáférési naplója (uvicorn) feltehetően nem JSON-formátumú.
+- Az Alertmanager nincs konfigurálva, a riasztások csak a Prometheus felületén látszanak; a tüzelő riasztásra futási bizonyíték nincs, a szabályokat a `promtool test rules` ellenőrzi (`evidence/obs-rules-test.txt`).
 - A mért eredmények helyi, kis terhelésű környezetből származnak, ezért nem igazolják az éles terhelhetőséget.
 
 ## Mért eredmények
